@@ -1,9 +1,9 @@
 CLIPZZZ 2.0.16 | WINDOWS
 ========================
 
-You need a 64-bit Windows 10 or 11 PC. Allow at least 30 GB of free space
-plus room for your videos, previews and exports. An NVIDIA GPU can speed up
-processing, but isn't required. You don't need Python, Node or FFmpeg installed.
+You need a 64-bit Windows 10 or 11 PC. Clipzzz takes about 3.4 GB with AI
+subtitles, plus space for your videos. An NVIDIA GPU can speed up processing
+but isn't required. You don't need Python, Node or FFmpeg installed.
 
 1. Download Clipzzz.Setup.exe from the official GitHub release:
    https://github.com/stan122man/clipzzz/releases/latest
@@ -33,7 +33,8 @@ processing, but isn't required. You don't need Python, Node or FFmpeg installed.
    - Finished clip: Import video > Caption a clip, or use Auto reframe
      to turn a wide video into a vertical one.
 
-   The first transcription downloads a speech model (about 1.5 GB by default).
+   Clipzzz downloads the subtitle model on first use. Its size is included
+   in the 3.4 GB above.
    Check the captions and framing before you export.
 
 Default folders under your Windows profile:

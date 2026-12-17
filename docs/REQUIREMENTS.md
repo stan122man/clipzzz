@@ -3,8 +3,8 @@
 ## Windows installer
 
 - Windows 10 (build 17763 or newer) or Windows 11, 64-bit x64. The Windows installer is per user. The desktop window uses WebView2; a current browser can also display the local interface.
-- Allow at least 30 GB free, plus storage for originals, rendered clips and intermediate files. A long project may require much more.
-- The full installer supplies a Python 3.10 runtime, speech libraries, local camera models, FFmpeg and FFprobe. It does **not** contain your speech model cache. First transcription downloads the selected model (about 1.5 GB for `large-v3-turbo`). Some optional features require additional downloads.
+- **Storage:** About 3.4 GB with AI subtitles, plus space for your videos. This includes the app and the default speech model (`large-v3-turbo`), which downloads the first time you transcribe a video.
+- The full installer supplies a Python 3.10 runtime, speech libraries, local camera models, FFmpeg and FFprobe. Some optional features require additional downloads.
 - An NVIDIA GPU with a compatible driver can accelerate transcription and H.264 encoding. CPU transcription and software H.264 are supported. Some features may be slow on CPU.
 - An AI account is optional. AI-assisted workflows require your own configured cloud or local model. Model size, memory and account requirements depend on the provider.
 

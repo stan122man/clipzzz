@@ -25,7 +25,7 @@ interface SetupShow { id: string; name: string; look?: Look | null }
 export interface SetupStatus {
   offer: boolean;
   completed: boolean;
-  pc: { nvidia_gpu: string | null; free_gb: number; enough_space: boolean; min_free_gb?: number };
+  pc: { nvidia_gpu: string | null; free_gb: number | null };
   folders: { episodes?: string; clips?: string };
   shows?: SetupShow[];
   chatgpt: { connected: boolean | null; task: SetupTask | null };
@@ -319,9 +319,9 @@ export function SetupWizard({ onClose, onShowCreated, onOpenBrandTemplate, onCom
               <CheckRow good={Boolean(status.pc.nvidia_gpu)} icon={<Cpu size={16} />}
                 title={status.pc.nvidia_gpu ? `${status.pc.nvidia_gpu} found` : "No NVIDIA graphics card found"}
                 detail={status.pc.nvidia_gpu ? "Reading episodes and exporting clips will be quick." : "Everything still works, but reading episodes and exporting clips will be slower."} />
-              <CheckRow good={status.pc.enough_space} icon={<HardDrive size={16} />}
-                title={`${Math.round(status.pc.free_gb)} GB free`}
-                detail={status.pc.enough_space ? "Plenty of room for episodes and clips." : `Free up at least ${status.pc.min_free_gb ?? 30} GB before adding episodes.`} />
+              <CheckRow icon={<HardDrive size={16} />}
+                title={status.pc.free_gb == null ? "Storage" : `${status.pc.free_gb} GB free`}
+                detail="Leave space for your videos." />
             </ul>}
             <p className="sw-note">The first time Clipzzz reads an episode it downloads its speech model (about 1.5 GB), so stay online for that.</p>
           </>}
@@ -667,8 +667,12 @@ function Checking({ label }: { label: string }) {
   return <p className="sw-checking"><LoaderCircle className="spin" size={15} /> {label}</p>;
 }
 
-function CheckRow({ good, icon, title, detail }: { good: boolean; icon: ReactNode; title: string; detail: string }) {
-  return <li className={good ? "good" : "warn"}><span className="sw-check-icon">{icon}</span><div><strong>{title}</strong><span>{detail}</span></div>{good ? <Check size={16} /> : <CircleAlert size={16} />}</li>;
+function CheckRow({ good, icon, title, detail }: { good?: boolean; icon: ReactNode; title: string; detail: string }) {
+  return <li className={good === undefined ? undefined : good ? "good" : "warn"}>
+    <span className="sw-check-icon">{icon}</span>
+    <div><strong>{title}</strong><span>{detail}</span></div>
+    {good !== undefined && (good ? <Check size={16} /> : <CircleAlert size={16} />)}
+  </li>;
 }
 
 interface AiCardProps {

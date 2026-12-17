@@ -6,8 +6,9 @@
 
 **Most people only need `Clipzzz.Setup.exe`** (598 MB). The source ZIPs are for developers. Python and FFmpeg are included.
 
-- **PC:** Windows 10 or 11, 64-bit. Allow 30 GB free plus space for your media. An NVIDIA GPU is optional.
-- **First launch:** Create a show and pick a look. Choose **Import video → Clip full show** for an episode, or **Caption a clip** to try subtitles on a short video. The first transcription downloads a speech model (about 1.5 GB by default).
+- **PC:** Windows 10 or 11, 64-bit. An NVIDIA GPU is optional.
+- **Storage:** About 3.4 GB with AI subtitles, plus space for your videos. The subtitle model downloads on first use.
+- **First launch:** Create a show and pick a look. Choose **Import video → Clip full show** for an episode, or **Caption a clip** to try subtitles on a short video.
 - **AI:** No per-clip fees from Clipzzz. Manual editing and local exports don't need a subscription. Connect a local model or your own provider for AI editing. Cloud services can receive selected content and may charge for usage.
 
 [Step-by-step guide](https://github.com/stan122man/clipzzz/blob/v2.0.16/docs/FIRST_CLIP.md) · [Verify the installer](https://github.com/stan122man/clipzzz/blob/v2.0.16/docs/FIRST_CLIP.md#check-the-download) · [Report a bug](https://github.com/stan122man/clipzzz/issues/new?template=bug_report.yml&version=2.0.16)
@@ -39,7 +40,7 @@ This is the first version with the in-app updater. If you're on an older build, 
 | `Clipzzz-update.json` | Signed update information for the app |
 | `Clipzzz-2.0.16-source.zip` | Reviewed Clipzzz source for developers |
 | `Clipzzz-2.0.16-FFmpeg-sources.zip` | Corresponding third-party media sources |
-| `RELEASE_NOTES.md` | A copy of these notes |
+| `RELEASE_NOTES.md` | Original offline release notes |
 
 GitHub also creates source archives automatically. None of the ZIPs is needed to use the Windows app.
 

@@ -46,7 +46,7 @@ Open a clip in **Edit**. Trim a pause, fix a subtitle or move the crop on the ti
 ## Before you install
 
 - **Download the EXE, not the source ZIP.** The [Windows installer](https://github.com/stan122man/clipzzz/releases/latest/download/Clipzzz.Setup.exe) includes Python and FFmpeg. It has no Windows publisher signature. [Check the download](docs/FIRST_CLIP.md#check-the-download) before running it.
-- **Allow 30 GB free**, plus room for your media. The first transcription downloads a speech model (about 1.5 GB by default). An NVIDIA GPU is optional. [PC requirements](docs/REQUIREMENTS.md)
+- **Storage:** About 3.4 GB with AI subtitles, plus space for your videos. The subtitle model downloads on first use. An NVIDIA GPU is optional. [PC requirements](docs/REQUIREMENTS.md)
 - **Upgrading?** [Back up your library](docs/OPERATIONS.md#back-up-before-upgrading) and close Clipzzz first. From 2.0.16, look for the arrow beside **Alerts** or use **Settings → Check for updates**.
 
 ## Do I need an AI subscription?

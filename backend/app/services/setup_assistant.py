@@ -35,7 +35,6 @@ from .templates import validate_template_config
 CLAUDE_INSTALL_COMMAND = "irm https://claude.ai/install.ps1 | iex"
 TASK_TIMEOUT_S = 15 * 60
 STATUS_CACHE_S = 4.0
-MIN_FREE_GB = 30
 _URL = re.compile(r"https://[^\s\"'<>]+")
 _BAD_NAME = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -266,11 +265,10 @@ class SetupAssistant:
                     gpu = None
             folder = self.config.data_dir if self.config.data_dir.exists() else Path.home()
             try:
-                free_gb = shutil.disk_usage(folder).free / 1e9
+                free_gb = round(shutil.disk_usage(folder).free / 1e9, 1)
             except OSError:
-                free_gb = 0.0
-            return {"nvidia_gpu": gpu, "free_gb": round(free_gb, 1), "drive": Path(folder).anchor,
-                    "enough_space": free_gb >= MIN_FREE_GB, "min_free_gb": MIN_FREE_GB}
+                free_gb = None
+            return {"nvidia_gpu": gpu, "free_gb": free_gb, "drive": Path(folder).anchor}
         return self._cached("pc", check, ttl=300.0)
 
     def folders(self) -> dict[str, str]:

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import sys
 import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -31,7 +32,14 @@ def offline(monkeypatch):
     """No real Codex, Claude Code or graphics-card checks in tests."""
     monkeypatch.setattr(CodexAgent, "status", lambda self: {"auth_state": "signed_out"})
     monkeypatch.setattr(claude_runner, "claude_binary", lambda: "")
-    monkeypatch.setattr(SetupAssistant, "pc", lambda self: {"nvidia_gpu": None, "free_gb": 100.0, "enough_space": True})
+    monkeypatch.setattr(SetupAssistant, "pc", lambda self: {"nvidia_gpu": None, "free_gb": 100.0})
+
+
+def test_pc_reports_available_storage_without_assuming_video_size(tmp_path, monkeypatch):
+    monkeypatch.setattr(setup_assistant.shutil, "which", lambda name: None)
+    monkeypatch.setattr(setup_assistant.shutil, "disk_usage", lambda path: SimpleNamespace(free=12_500_000_000))
+    assistant = SetupAssistant(_config(tmp_path), codex_status=lambda: {}, codex_binary=lambda: "")
+    assert assistant.pc() == {"nvidia_gpu": None, "free_gb": 12.5, "drive": tmp_path.anchor}
 
 
 def test_starter_install_has_no_ready_made_shows(tmp_path, offline):

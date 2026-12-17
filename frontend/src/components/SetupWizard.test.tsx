@@ -6,7 +6,7 @@ function status(overrides: Partial<SetupStatus> = {}): SetupStatus {
   return {
     offer: true,
     completed: false,
-    pc: { nvidia_gpu: null, free_gb: 12, enough_space: false, min_free_gb: 30 },
+    pc: { nvidia_gpu: null, free_gb: 12 },
     folders: { episodes: "C:\\Users\\Example\\Videos\\Clipzzz Episodes", clips: "C:\\Users\\Example\\Videos\\Clipzzz Clips" },
     chatgpt: { connected: false, task: null },
     claude: { installed: false, connected: false, install_task: null, sign_in_task: null },
@@ -48,6 +48,14 @@ describe("first-run setup", () => {
     expect(await screen.findByRole("dialog", { name: "Set up Clipzzz" })).toBeInTheDocument();
   });
 
+  it("does not claim the disk is full if free space is unavailable", async () => {
+    mockServer({ value: status({ pc: { nvidia_gpu: null, free_gb: null } }) });
+    render(<SetupWizardHost />);
+    expect(await screen.findByText("Storage")).toBeVisible();
+    expect(screen.queryByText(/GB free/)).not.toBeInTheDocument();
+    expect(screen.getByText("Leave space for your videos.")).toBeVisible();
+  });
+
   it("walks a new user through the PC check, linking Claude, a first show, its look and finishing", async () => {
     const current = { value: status() };
     const posts = mockServer(current);
@@ -55,7 +63,8 @@ describe("first-run setup", () => {
     render(<SetupWizardHost onShowCreated={created} />);
 
     expect(await screen.findByText("No NVIDIA graphics card found")).toBeInTheDocument();
-    expect(screen.getByText("Free up at least 30 GB before adding episodes.")).toBeInTheDocument();
+    expect(screen.getByText("12 GB free").closest("li")).not.toHaveClass("warn");
+    expect(screen.getByText("Leave space for your videos.")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: /Let's start/ }));
 
     // Nothing linked yet: the way forward says it can be skipped.
