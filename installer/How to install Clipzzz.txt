@@ -1,9 +1,10 @@
 CLIPZZZ 2.0.16 | WINDOWS
 ========================
 
-You need a 64-bit Windows 10 or 11 PC. Clipzzz takes about 3.4 GB with AI
-subtitles, plus space for your videos. An NVIDIA GPU can speed up processing
-but isn't required. You don't need Python, Node or FFmpeg installed.
+You need Windows 10 or 11 on an x64 PC (Intel or AMD). Clipzzz takes
+about 3.4 GB with AI subtitles, plus space for your videos. An NVIDIA GPU
+can speed up processing but isn't required. You don't need to install
+Python, Node or FFmpeg yourself.
 
 1. Download Clipzzz.Setup.exe from the official GitHub release:
    https://github.com/stan122man/clipzzz/releases/latest
@@ -20,10 +21,12 @@ but isn't required. You don't need Python, Node or FFmpeg installed.
    first. Run the full installer for your Windows account and open Clipzzz
    from the Start menu.
 
-3. The welcome screen checks your PC. Connect your own AI provider if you
-   want AI-assisted editing, or choose "Skip for now". You can run setup
-   again from Settings. Cloud providers may receive your requests, transcript
-   excerpts and selected media. Check the provider before sharing private work.
+3. For the best AI clip selection and edits, I recommend a frontier model
+   through a ChatGPT or Claude subscription. You can also use a local model
+   through Ollama or LM Studio. Choose "Skip for now" to add subtitles, edit
+   by hand and export without an account. You can run setup again from
+   Settings. Cloud providers may receive requests, transcript excerpts
+   and selected media. Check the provider before sharing private work.
 
 4. Create a show, pick a template and choose "Start clipping".
    - Full episode: Import video > Clip full show. Select your show,
@@ -57,3 +60,6 @@ HELP
 Choose Report a problem for GitHub Issues, feature suggestions or an X
 message to @thestandard122. These open in your browser. No report is sent
 for you. Save report creates a local ZIP with logs. Review it before sharing.
+
+I'd love your feedback, good or bad. Tell me what worked and what didn't:
+https://github.com/stan122man/clipzzz/discussions/categories/general

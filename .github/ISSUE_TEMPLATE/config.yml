@@ -1,5 +1,8 @@
 blank_issues_enabled: false
 contact_links:
+  - name: Share feedback
+    url: https://github.com/stan122man/clipzzz/discussions/new?category=general
+    about: Good or bad, tell me how your first clip went or which platform you want next.
   - name: Suggest a feature
     url: https://github.com/stan122man/clipzzz/discussions/new?category=ideas
     about: Share a workflow or discuss an idea with the community.
