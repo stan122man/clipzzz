@@ -1,0 +1,133 @@
+.camera-tracker-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.camera-mode-tabs {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.65);
+  gap: 3px;
+}
+
+.camera-mode-tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: rgba(203, 213, 225, 0.78);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.camera-mode-tabs button.active {
+  background: rgba(56, 189, 248, 0.22);
+  color: #e0f2fe;
+}
+
+.camera-motion-quickbar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.camera-motion-quickbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.55);
+  color: #e2e8f0;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.camera-motion-quickbar button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.camera-inline-note {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(250, 204, 21, 0.12);
+  border: 1px solid rgba(250, 204, 21, 0.35);
+  color: #fde68a;
+  font-size: 12px;
+}
+
+.camera-chunk-selector {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.camera-chunk-selector select {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid #334454;
+  border-radius: 8px;
+  color: #d8edfa;
+  background: #141c24;
+  font: inherit;
+}
+
+.camera-chunk-selector select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.camera-settings-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .camera-settings-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Light mode */
+:root[data-mode="light"] .camera-mode-tabs {
+  background: #f1f5f9;
+  border-color: rgba(15, 23, 42, 0.14);
+}
+
+:root[data-mode="light"] .camera-mode-tabs button {
+  color: #475569;
+}
+
+:root[data-mode="light"] .camera-mode-tabs button.active {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+:root[data-mode="light"] .camera-motion-quickbar button {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}
+
+:root[data-mode="light"] .camera-chunk-selector select {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.16);
+  color: #0f172a;
+}

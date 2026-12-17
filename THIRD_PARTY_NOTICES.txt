@@ -1,0 +1,121 @@
+# Third-Party Notices & Licenses
+
+Clipzzz itself is licensed under the MIT License (see `LICENSE`).
+
+The standalone Windows installer (`Clipzzz Setup.exe`) bundles separate third-party
+runtimes, libraries and local computer vision models. Speech models are downloaded
+on first use. Each third-party component remains under its own license; the
+application license does not replace those terms. The main components are listed below.
+
+---
+
+## 1. FFmpeg & FFprobe (GNU General Public License v3.0)
+
+- **Component:** `runtime/ffmpeg/ffmpeg.exe`, `runtime/ffmpeg/ffprobe.exe`
+- **Build:** FFmpeg `8.0.1-essentials_build-www.gyan.dev` (64-bit static Windows build,
+  compiled with `--enable-gpl --enable-version3`)
+- **License:** GNU General Public License v3.0 (`LICENSES/GPL-3.0.txt`, also bundled at
+  `runtime/ffmpeg/LICENSE.txt`)
+- **Upstream Source Code:**
+  - Exact FFmpeg commit: https://github.com/FFmpeg/FFmpeg/commit/894da5ca7d
+  - Release source: https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz
+  - Windows vendor: https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1
+  - Official FFmpeg project: https://ffmpeg.org/download.html
+  - Windows build distribution & configuration: https://www.gyan.dev/ffmpeg/builds/
+- **Integration Note:** Clipzzz invokes `ffmpeg.exe` and `ffprobe.exe` strictly as
+  separate command-line processes. This is distinct from the FFmpeg libraries in
+  the PyAV and OpenCV wheels below.
+
+## FFmpeg libraries in Python wheels
+
+The PyAV 17.1.0 wheel uses its own FFmpeg 8.1.1 shared libraries (reported as
+LGPL v3 or later; see `LICENSES/LGPL-3.0.txt` and `LICENSES/GPL-3.0.txt`).
+The codec libraries in the wheel have their own terms. In particular, do
+not treat the x264 or x265 libraries as covered by the PyAV BSD license.
+
+- https://ffmpeg.org/releases/ffmpeg-8.1.1.tar.xz
+- https://github.com/PyAV-Org/pyav-ffmpeg/tree/8.1.1-2
+
+OpenCV 4.13.0's Windows Video I/O plugin uses FFmpeg 4.4.6. The wheel
+includes FFmpeg notices under `cv2/LICENSE-3RD-PARTY.txt`.
+
+- https://ffmpeg.org/releases/ffmpeg-4.4.6.tar.xz
+- https://github.com/opencv/opencv_3rdparty/tree/d82ad9a54a7b42a1648a9cae8fed5c2f20ea396c/ffmpeg
+
+For this Windows release, the separate FFmpeg sources ZIP includes these
+upstream source tarballs, signatures, build configuration and supporting
+wheel build recipes. The tools and wheels are not relicensed under MIT.
+
+---
+
+## 2. Python Runtime (PSF License Version 2)
+
+- **Component:** Embedded Python 3.10 runtime (`runtime/python/`)
+- **License:** Python Software Foundation License Version 2 (`runtime/python/LICENSE.txt`)
+- **Project:** https://www.python.org/
+
+---
+
+## 3. NVIDIA CUDA Runtime & cuBLAS Redistributables
+
+- **Component:** `runtime/cuda/cublas64_12.dll`, `runtime/cuda/cublasLt64_12.dll`,
+  `runtime/cuda/cudart64_12.dll`
+- **License:** Redistributed under the NVIDIA CUDA Toolkit End User License Agreement
+  (https://docs.nvidia.com/cuda/eula/index.html)
+- **Purpose:** Optional local GPU acceleration for speech transcription (CPU fallback
+  works without an NVIDIA GPU).
+
+---
+
+## 4. OpenAI Codex CLI (`openai-codex` / `openai-codex-cli-bin`)
+
+- **Component:** Bundled Codex CLI Python wrapper and binary
+- **License:** Apache License 2.0
+- **Project:** https://github.com/openai/codex/tree/rust-v0.147.0
+- **Notices:** LICENSES/OpenAI-Codex-NOTICE.txt, LICENSES/Apache-2.0.txt,
+  LICENSES/Ratatui.txt and LICENSES/Ripgrep.txt
+
+---
+
+## 5. Computer Vision & Face-Tracking ONNX Models (OpenCV Zoo)
+
+- **Components:**
+  - `backend/app/models/face_detection_yunet_2023mar.onnx` (YuNet — MIT License)
+  - `backend/app/models/face_recognition_sface_2021dec.onnx` (SFace — Apache License 2.0)
+  - `backend/app/models/object_tracking_vittrack_2023sep.onnx` (VitTrack — Apache License 2.0)
+- **Project:** https://github.com/opencv/opencv_zoo
+- **Licenses:** LICENSES/OpenCV-YuNet.txt and LICENSES/Apache-2.0.txt
+
+---
+
+## 6. Speech, Diarization & Local Media Libraries
+
+- **faster-whisper** — MIT License (https://github.com/SYSTRAN/faster-whisper)
+- **CTranslate2** — MIT License (https://github.com/OpenNMT/CTranslate2)
+- **Silero VAD** (`silero_vad_v6.onnx`) — MIT License (https://github.com/snakers4/silero-vad)
+- **sherpa-onnx** — Apache License 2.0 (https://github.com/k2-fsa/sherpa-onnx)
+- **ONNX Runtime** — MIT License (https://github.com/microsoft/onnxruntime)
+- **OpenCV (`opencv-python-headless`)** — Apache License 2.0 (https://opencv.org/)
+- **PyAV** — BSD 3-Clause License (https://github.com/PyAV-Org/PyAV)
+- **yt-dlp** — The Unlicense (https://github.com/yt-dlp/yt-dlp)
+- **Pillow** — MIT-CMU License (https://python-pillow.org/)
+
+---
+
+## 7. Application Framework & UI Libraries
+
+- **FastAPI** — MIT License (https://fastapi.tiangolo.com/)
+- **Uvicorn** — BSD 3-Clause License (https://www.uvicorn.org/)
+- **Model Context Protocol Python SDK (`mcp`)** — MIT License
+- **pywebview** — BSD 3-Clause License (https://pywebview.flowrl.com/)
+- **React, React DOM and Scheduler** — MIT (LICENSES/React.txt). Vite is a build tool.
+- **Anthropic Python SDK** (https://github.com/anthropics/anthropic-sdk-python)
+- **Lucide React** (https://lucide.dev/) — ISC and MIT notices in LICENSES/Lucide.txt
+- **FlatBuffers, Tokenizers and sherpa-onnx-core** — see LICENSES/Apache-2.0.txt
+
+Additional notices: LICENSES/CTranslate2.txt, LICENSES/Silero-VAD.txt and
+LICENSES/Proxy-Tools.txt. See the packages' own notices for their dependencies.
+
+For Python package metadata and the license files distributed with each wheel,
+see `runtime/python/Lib/site-packages/*.dist-info/`. The build's Python versions
+are listed in `installer/windows-constraints.txt` in the source distribution.

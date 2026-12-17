@@ -1,0 +1,19 @@
+/* The logo crab wandering along the top bar's empty middle (TopBarCrab.tsx). */
+.topbar-crab-host { position: relative; align-self: stretch; min-width: 0; }
+.topbar-crab-lane { position: absolute; inset: 0 10px; pointer-events: none; }
+.topbar-crab { position: absolute; left: 0; bottom: 2px; width: 24px; height: 25px; padding: 0; border: 0; background: none; cursor: pointer; pointer-events: auto; will-change: transform; }
+.topbar-crab:focus { outline: none; }
+.topbar-crab-hop { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; }
+.topbar-crab-hop.hop { animation: topbar-crab-hop 560ms cubic-bezier(.3, .7, .4, 1); }
+.topbar-crab-sprite { display: block; width: 100%; height: 100%; background-repeat: no-repeat; background-size: 400% 100%; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .5)); }
+
+@keyframes topbar-crab-hop {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  30% { transform: translateY(-10px) rotate(-10deg); }
+  55% { transform: translateY(-5px) rotate(8deg); }
+  80% { transform: translateY(0) rotate(-3deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topbar-crab-hop.hop { animation: none; }
+}

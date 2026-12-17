@@ -1,0 +1,11 @@
+anthropic>=0.120,<1
+openai-codex>=0.147,<1
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30,<1
+mcp>=1.9,<2
+pywebview==6.2.1
+opencv-python-headless>=4.10,<5
+yt-dlp>=2025.1
+av>=14,<18
+Pillow>=10,<13
+cryptography>=42,<51

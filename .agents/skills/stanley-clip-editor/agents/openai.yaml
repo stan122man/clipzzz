@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clipzzz Clip Editor"
+  short_description: "Create reviewable social clips in Clipzzz"
+  default_prompt: "Use $stanley-clip-editor to turn the selected episode into polished reviewable clips in the saved page style."

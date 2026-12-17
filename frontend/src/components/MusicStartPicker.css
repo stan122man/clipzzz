@@ -1,0 +1,8 @@
+.music-start-picker { display: grid; gap: 8px; min-width: 0; padding: 12px 0; border-block: 1px solid #36414b; }
+.music-start-picker > label { display: grid; grid-template-columns: 1fr 100px; align-items: center; gap: 8px; }
+.music-start-picker input { width: 100%; min-width: 0; box-sizing: border-box; padding: 8px; color: #eaf6ff; background: #101820; border: 1px solid #557283; border-radius: 6px; font-variant-numeric: tabular-nums; }
+.music-start-picker > small { line-height: 1.5; color: #b0c5d5; }
+.music-start-picker audio { width: 100%; min-width: 0; height: 40px; }
+.music-start-picker > button { padding: 9px; color: var(--accent-bright); background: #122b36; border: 1px solid #397487; border-radius: 6px; cursor: pointer; }
+.music-start-picker > button:disabled { opacity: .5; cursor: default; }
+.music-start-picker .music-start-error { color: #ffb2ab; }

@@ -1,0 +1,34 @@
+.editor-tool-rail { overflow-y: auto; }
+.editor-focus-grid:has(.image-maker-drawer) { --editor-drawer-width: min(430px, calc(100vw - 90px)); }
+.editor-focus-grid > .editor-tool-dock:has(.image-maker-drawer) { z-index: 35; }
+.image-maker { display:flex; flex-direction:column; flex:1; min-height:0; font-size:12px; }
+.image-maker-context { padding:14px 16px; display:grid; gap:7px; max-height:45%; overflow-y:auto; flex-shrink:0; border-bottom:1px solid var(--line); background:linear-gradient(135deg,#162637,#131921); }
+.image-maker-context > span { display:flex; gap:7px; align-items:center; color:var(--accent); font-size:11px; font-weight:700; }
+.image-maker-context small,.image-maker-compose small { color:#a8b9c9; line-height:1.5; font-size:10px; }
+.image-maker-reference-toggle { display:flex; align-items:flex-start; gap:8px; font-size:11px; line-height:1.5; color:#daf5ff; cursor:pointer; }
+.image-maker-reference-toggle input { flex:0 0 auto; margin:2px 0 0; accent-color:var(--accent); }
+.image-maker-conversation { flex:1; min-height:0; overflow-y:auto; padding:14px; }
+.image-maker-empty { padding:18px 4px; display:grid; gap:10px; color:#b9d2e4; }
+.image-maker-empty h3,.image-maker-empty p { margin:0; }
+.image-maker button { border:1px solid #344552; border-radius:7px; background:#1b2935; padding:8px 10px; color:#daf5ff; font-size:11px; cursor:pointer; }
+.image-maker button:hover:not(:disabled) { border-color:var(--accent); background:#233c4a; }
+.image-maker button:disabled { opacity:.45; cursor:default; }
+.image-maker-turn { margin-bottom:18px; }
+.image-maker-user { margin:0 0 10px; padding:11px; border:1px solid #2b4b60; border-radius:10px 10px 2px 10px; background:#172c3c; white-space:pre-wrap; overflow-wrap:anywhere; }
+.image-maker-reply { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.6; }
+.image-maker-progress { display:flex; align-items:center; gap:8px; color:var(--accent); }
+.image-maker-gallery { display:grid; gap:12px; }
+.image-maker-gallery figure { margin:0; border:1px solid #33414e; border-radius:10px; overflow:hidden; background:#111b23; }
+.image-maker-gallery img { width:100%; max-height:240px; object-fit:contain; display:block; background:#0c1117; }
+.image-maker-gallery figcaption { padding:10px; display:grid; gap:8px; }
+.image-maker-gallery small { color:#93aabd; }
+.image-maker-warning,.image-maker-error { color:#ffb99a; font-size:11px; padding:8px 12px; line-height:1.5; overflow-wrap:anywhere; }
+.image-maker-notice { margin:0; padding:10px 14px; color:#89e3c2; }
+.image-maker-compose { padding:12px 14px; border-top:1px solid var(--line); display:grid; gap:9px; background:#101a23; }
+.image-maker-compose textarea { resize:vertical; min-height:65px; max-height:180px; width:100%; box-sizing:border-box; border:1px solid #345367; border-radius:9px; padding:10px; background:#0b141c; color:#e4f5ff; font:inherit; }
+.image-maker-compose > div { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.image-maker-compose label { display:flex; align-items:center; gap:6px; color:#a8b9c9; font-size:10px; }
+.image-maker-compose select { padding:6px; color:#dceaf5; background:#192a38; border:1px solid #345367; border-radius:6px; }
+.image-maker-compose button { display:flex; align-items:center; gap:7px; }
+
+.editor-tool-rail button[aria-label="AI Image Maker"] span { max-width:60px; white-space:normal; line-height:1.25; }

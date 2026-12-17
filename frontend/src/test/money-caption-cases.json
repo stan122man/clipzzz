@@ -1,0 +1,16 @@
+[
+  {"name":"pounds with thousands", "texts":["£65",",500."], "expected":["£65,500."]},
+  {"name":"manual corrected head retains its value", "texts":["£66",",500."], "originals":["£65",",500."], "expected":["£66,500."]},
+  {"name":"million", "texts":["$1",",000",",000"], "expected":["$1,000,000"]},
+  {"name":"separate currency symbol", "texts":["£","65,000"], "expected":["£65,000"]},
+  {"name":"cents", "texts":["€12",".50"], "expected":["€12.50"]},
+  {"name":"full stop ends price", "texts":["£65.",",500"], "expected":["£65.",",500"]},
+  {"name":"separate bids", "texts":["£31,","£32,","£33."], "expected":["£31,","£32,","£33."]},
+  {"name":"ordinary numbers", "texts":["65",",500"], "expected":["65",",500"]},
+  {"name":"words remain separate", "texts":["fifty","thousand","pounds"], "expected":["fifty","thousand","pounds"]},
+  {"name":"manual full amount with leftover suffix", "texts":["£65,500",",500."], "originals":["£65",",500."], "expected":["£65,500"]},
+  {"name":"do not override manual different value", "texts":["£65,000",",500."], "originals":["£65",",500."], "expected":["£65,000",",500."]},
+  {"name":"do not stretch silence", "texts":["£65",",500"], "gap":1, "expected":["£65",",500"]},
+  {"name":"do not bridge cut", "texts":["£65",",500"], "cuts":[{"id":"cut","start":0.15,"end":0.25}], "expected":["£65",",500"]},
+  {"name":"do not cross speaker change", "texts":["£65",",500"], "speakers":["one","two"], "expected":["£65",",500"]}
+]

@@ -1,0 +1,308 @@
+.face-tracker-control {
+  position: relative;
+}
+
+.face-tracker-control > button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 9px;
+  color: var(--text);
+  background: #16232b;
+  border: 1px solid #314958;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+@container (max-width: 660px) {
+  .face-tracker-control > button {
+    width: 34px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .face-tracker-control > button > span {
+    display: none;
+  }
+
+  .face-tracker-control > button.is-on::after,
+  .face-tracker-control > button.is-paused::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+  }
+
+  .face-tracker-control > button.is-on::after {
+    background: var(--accent, #38bdf8);
+    box-shadow: 0 0 6px var(--accent, #38bdf8);
+  }
+
+  .face-tracker-control > button.is-paused::after {
+    background: #facc15;
+    box-shadow: 0 0 6px #facc15;
+  }
+}
+
+.face-tracker-control > button:hover {
+  border-color: var(--accent);
+}
+
+.face-tracker-control > button.is-on {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.14);
+}
+
+.face-tracker-control > button.is-paused {
+  border-color: rgba(250, 204, 21, 0.5);
+  color: #fde68a;
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.face-tracker-menu {
+  position: fixed;
+  z-index: 250;
+  width: min(310px, 85vw);
+  overflow: auto;
+  padding: 14px;
+  display: grid;
+  gap: 10px;
+  background: #151e27;
+  color: var(--text);
+  border: 1px solid #39576a;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px #0009;
+}
+
+.face-tracker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.face-tracker-heading strong {
+  font-size: 13px;
+}
+
+.face-tracker-pill {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.face-tracker-pill.is-on {
+  background: rgba(56, 189, 248, 0.18);
+  color: var(--accent);
+}
+
+.face-tracker-pill.is-paused {
+  background: rgba(250, 204, 21, 0.16);
+  color: #fde68a;
+}
+
+.face-tracker-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid #354655;
+  border-radius: 7px;
+  background: #202e38;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.face-tracker-menu button:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #253744;
+}
+
+.face-tracker-menu button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.face-tracker-menu button span {
+  display: grid;
+  gap: 2px;
+}
+
+.face-tracker-menu button strong {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.face-tracker-menu button small {
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.face-tracker-toggle[aria-checked="true"] {
+  border-color: var(--accent);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.face-tracker-primary {
+  border-color: rgba(56, 189, 248, 0.6) !important;
+  background: rgba(56, 189, 248, 0.16) !important;
+}
+
+.face-tracker-section {
+  display: grid;
+  gap: 5px;
+}
+
+.face-tracker-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.face-tracker-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.face-tracker-segmented button {
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.face-tracker-segmented button.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(56, 189, 248, 0.16);
+}
+
+.face-tracker-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.face-tracker-actions,
+.face-tracker-clear {
+  display: grid;
+  gap: 6px;
+}
+
+.face-tracker-clear {
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.face-tracker-clear button {
+  padding: 6px 9px;
+  font-size: 11.5px;
+  background: transparent;
+}
+
+.face-tracker-error {
+  margin: 0;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fecaca;
+  font-size: 11.5px;
+}
+
+.face-tracker-close {
+  justify-content: center;
+  padding: 6px 10px !important;
+  font-size: 11.5px !important;
+  background: transparent !important;
+}
+
+.face-track-picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 80;
+  cursor: crosshair;
+  border: 2px dashed var(--accent);
+  background: rgba(8, 21, 29, 0.12);
+  color: #ffffff;
+}
+
+.face-track-picker span {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 14px;
+  padding: 10px 12px;
+  background: #08151de8;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  border-radius: 8px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.face-track-picker small {
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+/* Light mode */
+:root[data-mode="light"] .face-tracker-control > button {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+}
+
+:root[data-mode="light"] .face-tracker-control > button.is-on {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+}
+
+:root[data-mode="light"] .face-tracker-control > button.is-paused {
+  background: #fef9c3;
+  border-color: #ca8a04;
+  color: #854d0e;
+}
+
+:root[data-mode="light"] .face-tracker-menu {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.18);
+  color: #0f172a;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
+}
+
+:root[data-mode="light"] .face-tracker-menu button {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.14);
+  color: #0f172a;
+}
+
+:root[data-mode="light"] .face-tracker-menu button:hover:not(:disabled) {
+  background: #e0f2fe;
+  border-color: #0284c7;
+}
+
+:root[data-mode="light"] .face-tracker-pill.is-paused {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+:root[data-mode="light"] .face-tracker-error {
+  background: #fee2e2;
+  color: #991b1b;
+}

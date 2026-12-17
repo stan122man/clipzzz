@@ -1,0 +1,51 @@
+/* Moments to clip: the ranked, still-unused moments of one show's episodes. */
+.moments-panel { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-lg); margin: 0 auto 26px; max-width: 1540px; padding: 16px 18px 12px; }
+.moments-panel-heading { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; margin-bottom: 12px; }
+.moments-panel-heading > div { align-items: center; color: var(--accent); display: flex; gap: 9px; }
+.moments-panel-heading h2 { color: var(--text); font-size: 16px; margin: 0; }
+.moments-count { background: var(--accent-soft); border-radius: 999px; color: var(--accent); font-size: var(--font-xs); padding: 3px 9px; }
+.moments-panel-heading p { align-items: center; color: var(--muted); display: flex; font-size: var(--font-sm); gap: 6px; margin: 0; }
+.moments-link-button { align-items: center; background: none; border: 0; color: var(--accent); cursor: pointer; display: inline-flex; font: inherit; gap: 4px; padding: 0 0 0 6px; text-decoration: underline; }
+.moments-link-button:disabled { cursor: progress; opacity: .6; }
+
+.moments-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 10px 16px; justify-content: space-between; margin-bottom: 10px; }
+.moments-tabs { background: var(--surface); border: 1px solid var(--line-soft); border-radius: 999px; display: inline-flex; gap: 2px; padding: 3px; }
+.moments-tabs button { background: none; border: 0; border-radius: 999px; color: var(--muted); cursor: pointer; font-size: var(--font-sm); min-height: 30px; padding: 0 13px; }
+.moments-tabs button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
+.moments-episode-filter { align-items: center; color: var(--muted); display: flex; font-size: var(--font-sm); gap: 8px; }
+.moments-episode-filter select { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); color: var(--text); font-size: var(--font-sm); min-height: 30px; padding: 0 8px; }
+
+.moments-notice, .moments-error, .moments-empty { align-items: center; display: flex; flex-wrap: wrap; font-size: var(--font-md); gap: 10px; margin: 6px 0 10px; }
+.moments-notice { color: var(--accent); }
+.moments-error { color: var(--red); }
+.moments-empty { color: var(--muted); padding: 14px 2px; }
+
+.moments-list { display: flex; flex-direction: column; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.moment-row { align-items: flex-start; background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius); display: grid; gap: 14px; grid-template-columns: 46px minmax(0, 1fr) auto; padding: 12px 14px; transition: border-color var(--fast) var(--ease); }
+.moment-row:hover { border-color: var(--line-strong); }
+.moment-rank { align-items: center; display: flex; flex-direction: column; gap: 2px; padding-top: 2px; }
+.moment-rank strong { color: var(--text); font-size: var(--font-xl); }
+.moment-rank small { background: var(--accent-soft); border-radius: 999px; color: var(--accent); font-size: var(--font-xs); padding: 1px 7px; }
+.moment-body { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.moment-title { color: var(--text); font-size: var(--font-base); }
+.moment-meta { align-items: center; color: var(--muted); display: flex; flex-wrap: wrap; font-size: var(--font-sm); gap: 4px 12px; }
+.moment-kind { border: 1px solid var(--line); border-radius: 999px; font-size: var(--font-xs); padding: 1px 8px; text-transform: capitalize; }
+.moment-kind-funny { border-color: var(--amber); color: var(--amber); }
+.moment-kind-story { border-color: var(--blue); color: var(--blue); }
+.moment-kind-wholesome, .moment-kind-reaction { border-color: var(--purple); color: var(--purple); }
+.moment-evidence { align-items: center; color: var(--accent); display: inline-flex; gap: 4px; }
+.moment-hook { color: var(--text); font-size: var(--font-md); font-style: italic; opacity: .85; }
+.moment-why { color: var(--muted); font-size: var(--font-sm); margin: 0; }
+.moment-actions { align-items: flex-end; display: flex; flex-direction: column; gap: 6px; }
+.moment-actions button { align-items: center; display: inline-flex; gap: 6px; justify-content: center; min-height: 32px; min-width: 112px; white-space: nowrap; }
+.moment-finishing { align-items: center; color: var(--muted); display: inline-flex; font-size: var(--font-sm); gap: 6px; min-height: 32px; }
+.moment-rejected { opacity: .78; }
+
+.moments-more { align-items: center; background: none; border: 0; color: var(--accent); cursor: pointer; display: flex; font-size: var(--font-sm); gap: 6px; margin: 10px auto 2px; }
+.moments-more .flipped { transform: rotate(180deg); }
+
+@media (max-width: 720px) {
+  .moment-row { grid-template-columns: 36px minmax(0, 1fr); }
+  .moment-actions { align-items: stretch; flex-direction: row; grid-column: 1 / -1; }
+  .moment-actions button { flex: 1; min-width: 0; }
+}

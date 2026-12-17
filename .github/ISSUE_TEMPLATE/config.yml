@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Suggest a feature
+    url: https://github.com/stan122man/clipzzz/discussions/new?category=ideas
+    about: Share a workflow or discuss an idea with the community.
+  - name: Contact the maintainer on X
+    url: https://x.com/thestandard122
+    about: Ask a short question. Never share keys, files or private media.

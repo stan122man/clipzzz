@@ -1,0 +1,30 @@
+.slow-zoom-control { position: relative; }
+.slow-zoom-control > button { position: relative; display: flex; align-items: center; gap: 5px; padding: 6px 8px; color: var(--text); background: #16232b; border: 1px solid #314958; border-radius: 7px; font-size: 11px; }
+.slow-zoom-control > button.is-on { border-color: var(--accent); color: var(--accent); }
+@container (max-width: 660px) {
+  .slow-zoom-control > button { width: 34px; height: 32px; padding: 0; justify-content: center; }
+  .slow-zoom-control > button > span { display: none; }
+  .slow-zoom-control > button.is-on::after { content: ""; position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 999px; background: var(--accent, #38bdf8); box-shadow: 0 0 6px var(--accent, #38bdf8); }
+}
+.slow-zoom-menu { position: absolute; top: calc(100% + 8px); right: 0; z-index: 250; width: min(300px, 75vw); max-height: 55vh; overflow: auto; padding: 14px; display: grid; gap: 10px; background: #151e27; color: var(--text); border: 1px solid #39576a; border-radius: 12px; box-shadow: 0 12px 35px #0009; }
+.slow-zoom-menu p { font-size: 11px; line-height: 1.5; margin: 0; color: var(--muted); }
+.slow-zoom-menu button { display: flex; align-items: center; gap: 7px; padding: 8px; border: 1px solid #354655; border-radius: 6px; background: #202e38; color: var(--text); text-align: left; }
+.slow-zoom-menu [aria-checked="true"] { border-color: var(--accent); color: var(--accent); }
+.slow-zoom-menu label { display: grid; gap: 5px; font-size: 12px; }
+.slow-zoom-menu input { width: 100%; accent-color: var(--accent); }
+.slow-zoom-footage { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+.slow-zoom-picker { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 80; cursor: crosshair; border: 2px dashed var(--accent); background: transparent; color: white; }
+.slow-zoom-picker span { position: absolute; left: 5%; right: 5%; bottom: 5%; padding: 10px; background: #08151de8; border-radius: 8px; font-size: 12px; pointer-events: none; }
+.slow-zoom-picker small { font-size: 10px; }
+
+.slow-zoom-menu select { width: 100%; padding: 8px; color: var(--text); background: #202e38; border: 1px solid #39576a; border-radius: 6px; }
+.slow-zoom-panel { position: absolute; inset: 0; }
+.slow-zoom-single { display: contents; }
+/* Zoom the footage inside a fixed, clipped panel, never its layout box. */
+/* --stack-top is the clip's own top-frame size; 24% is the standard stacked look. */
+.layout-show_stack .main-video-frame { display: block; position: absolute; left: 0; top: var(--stack-top, 24%); width: 100%; height: calc(100% - var(--stack-top, 24%)); overflow: hidden; }
+.layout-show_stack .slow-zoom-strip-frame { position: absolute; left: 0; top: 0; width: 100%; height: var(--stack-top, 24%); overflow: hidden; z-index: 1; }
+.slow-zoom-menu label small { color: var(--muted); font-size: 10.5px; line-height: 1.4; }
+.layout-show_stack .slow-zoom-panel .main-preview-video,
+.layout-show_stack .slow-zoom-panel .main-playback-canvas,
+.layout-show_stack .slow-zoom-panel .strip-video { inset: 0; width: 100%; height: 100%; }

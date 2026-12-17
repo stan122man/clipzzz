@@ -1,0 +1,83 @@
+# Python
+.venv/
+.venv-alignment/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Node
+frontend/node_modules/
+frontend/dist/
+frontend/coverage/
+frontend/*.tsbuildinfo
+frontend/vite.config.js
+frontend/vite.config.d.ts
+
+# Local application state and secrets
+.env
+data/
+outputs/
+# Full-size generated concept art (the app ships compressed copies in frontend/src/assets)
+output/imagegen/
+*.db
+*.db-shm
+*.db-wal
+
+# Editors / operating system
+.idea/
+.vscode/
+Thumbs.db
+.DS_Store
+
+# Smoke-test products & local build outputs
+fixtures/generated/
+artifacts/
+.qa*/
+review-ready/
+build/
+Clipzzz.exe
+Clipzzz Setup*.exe
+Clipzzz Update*.exe
+installer/report-webhook.url
+
+# Workstation-only data, provider configuration and local release output
+.env.*
+!.env.example
+*.env
+!installer/friend.env
+*.sqlite*
+*.db-*
+*.log
+*.zip
+*.mp4
+*.webm
+*.mov
+*.mkv
+*.wav
+*.mp3
+*.srt
+*.ass
+*.pem
+*.key
+*.pfx
+*.p12
+*.pyc
+*.bak
+*.tgz
+*.tsbuildinfo
+node_modules/
+.claude/
+.codex/
+.local/
+support/
+releases/
+stage/
+output/
+dist/
+auth.json
+credentials.json
+runtime.json
+app-manifest.json
+*.dpapi
+Clipzzz Release Tools/

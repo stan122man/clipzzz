@@ -1,0 +1,35 @@
+/* Themes: one static, local image, shared behind every workspace.
+   No animated particles, fixed-background scrolling or backdrop blur. Media
+   canvases and thumbnails deliberately keep their own untouched backgrounds. */
+.app-shell {
+  background: linear-gradient(rgba(2, 6, 14, .12), rgba(2, 6, 14, .22)),
+    var(--app-wallpaper, url("./assets/themes/midnight-ink.webp")) center / cover no-repeat #030811;
+  animation: none;
+}
+.app-shell::before { content: none; animation: none; }
+
+/* Reveal the continuous sky instead of repeating a wallpaper in every panel. */
+.app-shell .primary-workspace-page,
+.app-shell .editor-column,
+.app-shell .script-and-preview .preview-canvas-wrap { background: transparent; }
+
+.app-shell .panel-surface { background: rgba(3, 8, 18, .58); }
+.app-shell .preview-workspace { background: rgba(3, 8, 18, .18); }
+.app-shell .studio-chat { background: rgba(3, 8, 18, .38); }
+.app-shell .studio-clip-list,
+.app-shell .studio-template-strip { background: rgba(3, 8, 18, .62); }
+.app-shell .codex-history-sidebar { background: rgba(3, 8, 18, .5); }
+.app-shell .topbar { background: rgba(3, 8, 18, .82); backdrop-filter: none; }
+.app-shell .timeline-panel,
+.app-shell .editor-tool-dock { background: rgba(3, 8, 18, .86); }
+
+/* Floating chats must stay readable over a busy transcript or video. */
+.app-shell .editor-agent-host .codex-drawer { background: #090f1c; }
+
+/* No theme: clean solid background colour instead of wallpaper artwork. */
+:root[data-app-theme="none"] .app-shell {
+  background: var(--app-bg-color, #090c12);
+}
+:root[data-mode="light"][data-app-theme="none"] .app-shell {
+  background: var(--app-bg-color, #eef2f7);
+}

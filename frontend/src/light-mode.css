@@ -1,0 +1,28 @@
+/* Light mode: hand-tuned fixes on top of light-mode.generated.css (which mirrors
+   every interface colour automatically). Pictures and video are never changed. */
+:root[data-mode="light"] { color-scheme: light; }
+:root[data-mode="light"] select { color-scheme: light; }
+
+/* Faint labels need more contrast on white than on black. */
+:root[data-mode="light"] { --muted-2: #5a7397; }
+
+/* Panels float over the wallpaper picture. Dark mode lets it glow through; in
+   light mode they are nearly opaque so text keeps its contrast, and the picture
+   (unchanged) shows around them. */
+:root[data-mode="light"] .app-shell .panel-surface,
+:root[data-mode="light"] .app-shell .studio-chat,
+:root[data-mode="light"] .app-shell .studio-clip-list,
+:root[data-mode="light"] .app-shell .studio-template-strip,
+:root[data-mode="light"] .app-shell .codex-history-sidebar { background: rgba(243, 246, 250, .93); }
+:root[data-mode="light"] .app-shell .topbar { background: rgba(243, 246, 250, .95); }
+:root[data-mode="light"] .app-shell .timeline-panel,
+:root[data-mode="light"] .app-shell .editor-tool-dock { background: rgba(243, 246, 250, .97); }
+
+/* Page titles sit straight on the wallpaper: give them a light card. */
+:root[data-mode="light"] .primary-workspace-heading { padding: 14px 18px; border-radius: 16px; background: rgba(243, 246, 250, .92); }
+:root[data-mode="light"] .auto-clip-project-heading,
+:root[data-mode="light"] .primary-library-toolbar { padding: 10px 14px; border-radius: 14px; background: rgba(243, 246, 250, .92); }
+:root[data-mode="light"] .product-page-heading { padding: 14px 18px; border-radius: 16px; background: rgba(243, 246, 250, .92); }
+:root[data-mode="light"] .page-back-link { padding: 4px 10px; border-radius: 999px; background: rgba(243, 246, 250, .92); }
+:root[data-mode="light"] .danger-button { color: #ffffff; }
+:root[data-mode="light"] .theme-artwork.is-solid { background: var(--app-bg-color, #eef2f7); }

@@ -1,0 +1,50 @@
+name: Report a bug
+description: Tell us what went wrong in Clipzzz.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** Don't attach a diagnostic ZIP, logs, private media, sign-in details or keys.
+        Use a short example without personal information. For security issues, see SECURITY.md instead.
+  - type: input
+    id: version
+    attributes:
+      label: Clipzzz version
+      description: Find it in Settings or Help & feedback.
+      placeholder: "e.g. 2.0.16"
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How did you install Clipzzz?
+      options:
+        - Windows installer
+        - From source
+        - Not sure
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      placeholder: "1. Open a new episode. 2. …"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened?
+      description: Please remove any private details from error messages.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should have happened?
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Windows version and graphics card (optional)
+      placeholder: "e.g. Windows 11, integrated graphics"

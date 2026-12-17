@@ -1,0 +1,40 @@
+.settings-appearance-card .appearance-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; padding: 4px 0 14px; }
+.appearance-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.appearance-field > span { color: var(--text-2); font-size: var(--font-sm); font-weight: 700; }
+
+.appearance-segmented { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); width: fit-content; max-width: 100%; }
+.appearance-segmented button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; color: var(--text-2); border: 1px solid transparent; border-radius: 8px; background: transparent; cursor: pointer; font-size: var(--font-sm); font-weight: 600; }
+.appearance-segmented button[aria-checked="true"] { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+.appearance-segmented button:hover:not([aria-checked="true"]) { color: var(--text); background: var(--surface-3); }
+
+.appearance-swatches { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.appearance-swatch { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; color: #05070b; border: 2px solid transparent; border-radius: 50%; background: var(--swatch); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); cursor: pointer; }
+.appearance-swatch[aria-checked="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 12px var(--swatch); }
+.appearance-bg-swatch { color: var(--accent, #56dcff); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+:root[data-mode="light"] .appearance-bg-swatch { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .22); }
+.appearance-color-picker { position: relative; overflow: hidden; color: var(--text); background: conic-gradient(from 0deg, #ff5c6c, #ffd23f, #3dffb4, #64e0ff, #a98cff, #ff6fb5, #ff5c6c); border-color: var(--line-strong, rgba(255, 255, 255, .28)); }
+.appearance-color-picker::before { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--surface-2); }
+.appearance-color-picker svg { position: relative; z-index: 1; }
+.appearance-color-picker.is-active { background: var(--swatch); border-color: var(--text); color: #ffffff; box-shadow: 0 0 0 2px var(--surface), 0 0 12px var(--swatch); }
+.appearance-color-picker.is-active svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .85)); }
+.appearance-color-picker.is-active::before { display: none; }
+.appearance-color-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; z-index: 2; }
+.appearance-hint { color: var(--muted, #8794a8); font-size: 11px; line-height: 1.4; }
+
+.appearance-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.appearance-chips button,
+.appearance-chip-picker { position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px 0 7px; color: var(--text-2); border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); cursor: pointer; font-size: var(--font-xs, 11.5px); font-weight: 600; overflow: hidden; }
+.appearance-chips button i,
+.appearance-chip-picker i { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(127, 127, 127, .45); flex-shrink: 0; }
+.appearance-chip-picker i.is-spectrum { background: conic-gradient(from 0deg, #ff5c6c, #ffd23f, #3dffb4, #64e0ff, #a98cff, #ff6fb5, #ff5c6c); }
+.appearance-chips button[aria-checked="true"],
+.appearance-chip-picker.is-active { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.appearance-chip-picker input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+.appearance-preview { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.appearance-preview .agent-message { margin-bottom: 6px; }
+.appearance-preview .codex-user { margin-left: 40%; }
+
+@media (max-width: 760px) {
+  .settings-appearance-card .appearance-grid { grid-template-columns: 1fr; }
+}

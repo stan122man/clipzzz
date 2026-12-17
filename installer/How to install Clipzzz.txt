@@ -1,0 +1,58 @@
+CLIPZZZ 2.0.16 | WINDOWS
+========================
+
+You need a 64-bit Windows 10 or 11 PC. Allow at least 30 GB of free space
+plus room for your videos, previews and exports. An NVIDIA GPU can speed up
+processing, but isn't required. You don't need Python, Node or FFmpeg installed.
+
+1. Download Clipzzz.Setup.exe from the official GitHub release:
+   https://github.com/stan122man/clipzzz/releases/latest
+   You only need the EXE. The ZIPs are for developers.
+
+   Windows may show "Unknown publisher". The installer is not Windows
+   publisher-signed. Check its SHA-256 against a trusted copy of SHA256SUMS.txt
+   for this version before running it. From PowerShell in your download folder:
+       Get-FileHash -Algorithm SHA256 -LiteralPath '.\Clipzzz.Setup.exe'
+   If your download has spaces instead of dots, use its actual filename.
+   If the values differ or you're unsure about the source, don't run it.
+
+2. Close Clipzzz if it's running. If you're upgrading, make a library backup
+   first. Run the full installer for your Windows account and open Clipzzz
+   from the Start menu.
+
+3. The welcome screen checks your PC. Connect your own AI provider if you
+   want AI-assisted editing, or choose "Skip for now". You can run setup
+   again from Settings. Cloud providers may receive your requests, transcript
+   excerpts and selected media. Check the provider before sharing private work.
+
+4. Create a show, pick a template and choose "Start clipping".
+   - Full episode: Import video > Clip full show. Select your show,
+     brand template and clipping agent, then click Start processing.
+   - One moment: open Show folder, copy the episode there and describe
+     the moment in Studio. Include the line or topic you remember.
+   - Finished clip: Import video > Caption a clip, or use Auto reframe
+     to turn a wide video into a vertical one.
+
+   The first transcription downloads a speech model (about 1.5 GB by default).
+   Check the captions and framing before you export.
+
+Default folders under your Windows profile:
+  Videos\Clipzzz Episodes    Original episodes, in one folder per show
+  Videos\Clipzzz Clips       Exported clips
+  Pictures\Clipzzz Images    Generated images
+  AppData\Local\Clipzzz      Library, preferences, cache and logs
+
+Your videos and library are separate from the program files. Back them up
+separately. Review any support ZIP, screenshot or recording before sharing it.
+
+UPDATES
+This is the first version with in-app updates. From now on, look for the
+arrow beside Alerts, or open Settings > Check for updates. Small updates
+download in the background; larger ones ask first. Choose Update & restart
+when it suits you. Finish exports and AI work before restarting. You can
+turn automatic checks off in the same dialog.
+
+HELP
+Choose Report a problem for GitHub Issues, feature suggestions or an X
+message to @thestandard122. These open in your browser. No report is sent
+for you. Save report creates a local ZIP with logs. Review it before sharing.
