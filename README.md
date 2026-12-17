@@ -118,4 +118,10 @@ npm --prefix frontend run build
 
 </details>
 
+## Building on Clipzzz?
+
+If you use Clipzzz’s code in your own project, I’d appreciate a shoutout and a link back to [Clipzzz](https://github.com/stan122man/clipzzz). I’d also love to [see what you’ve built](https://github.com/stan122man/clipzzz/discussions)!
+
+A public shoutout is optional. If you distribute copies or substantial portions of the software, keep the copyright and permission notices from the licence.
+
 The application code is available under the [MIT License](LICENSE). [Third-party notices](THIRD_PARTY_NOTICES.txt) and [demo image credits](docs/FIRST_CLIP.md#demo-image-credits) apply separately.
