@@ -44,6 +44,7 @@ from .services.batches import BatchError
 from .services.voice import VoiceCommandError
 from .services.exports import ExportError
 from .services.jobs import JobError
+from .services.link_imports import LinkError, LinkImports
 from .services.montages import MontageError
 from .services.media import MediaError, resolve_local_media_path
 from .services.codex_agent import CodexAgent, CodexAgentError
@@ -71,6 +72,14 @@ class ImportRequest(BaseModel):
     profile_id: str = Field(min_length=1, max_length=200)
     template_id: Optional[str] = Field(default=None, min_length=1, max_length=200)
     auto_clip: bool = False
+    model: Optional[str] = Field(default=None, max_length=64)
+
+
+class VideoLinkRequest(BaseModel):
+    url: str = Field(min_length=1, max_length=8192)
+    profile_id: str = Field(min_length=1, max_length=200)
+    template_id: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    mode: Literal["auto", "studio", "caption", "auto_reframe"] = "auto"
     model: Optional[str] = Field(default=None, max_length=64)
 
 
@@ -167,6 +176,7 @@ class CodexChatRequest(BaseModel):
     model: Optional[str] = Field(default=None, max_length=100)
     thinking: Optional[Literal["none", "minimal", "low", "medium", "high", "xhigh", "max", "normal", "think", "hard"]] = None
     editor_context: Optional[EditorChatContext] = None
+    import_job_id: Optional[str] = Field(default=None, min_length=1, max_length=100)
 
 
 class AgentTimelineRequest(BaseModel):
@@ -924,10 +934,11 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
                 )
                 from .services.image_maker import ImageMakerService
                 application.state.image_maker = ImageMakerService(operations)
+                application.state.link_imports = LinkImports(operations)
                 operations.start()
                 yield
             finally:
-                for svc_name in ("support", "image_maker"):
+                for svc_name in ("link_imports", "support", "image_maker"):
                     svc = getattr(application.state, svc_name, None)
                     if svc is not None:
                         try:
@@ -1077,6 +1088,7 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
         VoiceCommandError,
         ExportError,
         JobError,
+        LinkError,
         MediaError,
         MontageError,
         OperationError,
@@ -1118,7 +1130,9 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
         chats = active_chat_count(ops.db.path)
         images = request.app.state.image_maker.active_count()
         recording = request.app.state.support.recording_active()
-        return {"safe": jobs + portrait + chats + images == 0 and not recording,
+        importing = request.app.state.link_imports.active_id() is not None
+        return {"safe": jobs + portrait + chats + images == 0 and not recording and not importing,
+                "linkImport": importing,
                 "jobs": jobs, "framing": portrait, "chats": chats, "images": images, "recording": recording}
 
     @application.get("/api/system/readiness")
@@ -1135,6 +1149,8 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
         import hashlib
 
         payload = operations(request).bootstrap()
+        if active_import := request.app.state.link_imports.active_id():
+            payload["activeLinkImportId"] = active_import
         payload["setupOffer"] = bool(runtime_config.setup_wizard and not request.app.state.setup.completed())
         body = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).encode("utf-8")
         etag = f'W/"{hashlib.blake2b(body, digest_size=12).hexdigest()}"'
@@ -1726,6 +1742,28 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
     @application.post("/api/sfx/generate")
     def generate_sound_effect(payload: SoundEffectGenerateRequest) -> dict[str, Any]:
         return {"asset": _generate_sound_effect(runtime_config.cache_dir, payload.style)}
+
+    @application.post("/api/link-imports", status_code=202)
+    def import_video_link(payload: VideoLinkRequest, request: Request) -> dict[str, Any]:
+        return request.app.state.link_imports.start(
+            url=payload.url, profile_id=payload.profile_id, mode=payload.mode,
+            template_id=None if payload.mode == "studio" else payload.template_id,
+            model=auto_clip_model(payload.model) if payload.mode == "auto" else None,
+        )
+
+    @application.get("/api/link-imports/{transfer_id}")
+    def video_link_status(transfer_id: str, request: Request) -> dict[str, Any]:
+        status = request.app.state.link_imports.get(transfer_id)
+        if not status:
+            raise HTTPException(404, "This import is no longer active. Check your library before retrying.")
+        return status
+
+    @application.post("/api/link-imports/{transfer_id}/cancel")
+    def cancel_video_link(transfer_id: str, request: Request) -> dict[str, Any]:
+        status = request.app.state.link_imports.cancel(transfer_id)
+        if not status:
+            raise HTTPException(404, "This import is no longer active.")
+        return status
 
     @application.post("/api/sources/import", status_code=202)
     def import_source(payload: ImportRequest, request: Request) -> dict[str, Any]:
@@ -2652,6 +2690,23 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
     def codex_chat(payload: CodexChatRequest, request: Request) -> Response:
         agent = CodexAgent(runtime_config, operations(request))
         context = None
+        imported_source_id = None
+        if payload.import_job_id:
+            # A Studio handoff identifies an existing local transcription, not a
+            # URL or a path supplied to the model. Never mix it with editor chat.
+            job = agent.db.query_one(
+                """SELECT j.status,j.payload_json,s.id AS source_id FROM processing_jobs j
+                   JOIN sources s ON s.id=j.source_id WHERE j.id=? AND j.kind='process_source'""",
+                (payload.import_job_id,))
+            if not job:
+                raise HTTPException(404, "The attached video is no longer available.")
+            target = json.loads(job["payload_json"])
+            if (payload.editor_context or target.get("profile_id") != payload.profile_id
+                    or target.get("target_stage") != "transcript"):
+                raise HTTPException(409, "Choose a Studio conversation for the imported video's page.")
+            if job["status"] != "completed":
+                raise HTTPException(409, "The transcript isn’t ready. Check this import in Activity.")
+            imported_source_id = job["source_id"]
         if payload.editor_context:
             context = payload.editor_context.model_dump()
             row = agent.db.query_one("SELECT profile_id FROM clip_candidates WHERE id=?", (context["candidate_id"],))
@@ -2674,6 +2729,7 @@ def create_app(config: Optional[AppConfig] = None) -> FastAPI:
             model=payload.model,
             thinking=payload.thinking,
             **({"editor_context": context} if context is not None else {}),
+            **({"imported_source_id": imported_source_id} if imported_source_id else {}),
         )
         from fastapi.responses import StreamingResponse
 

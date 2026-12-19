@@ -10,7 +10,15 @@ def public_agent_error(error: object, provider: str = "the AI editor") -> str:
     if is_active_writer_error(error):
         return ("This AI conversation is open in another connection. Your saved clips are unchanged. "
                 "Let any other AI edit finish, then try again.")
-    if any(marker in text.lower() for marker in (
+    lower = text.lower()
+    # Some providers echo a rejected request. Truncating it would still show
+    # our instructions, source IDs or editor state in Studio and job alerts.
+    if any(marker in lower for marker in (
+        "work only on source id ", "your only job is choosing the moments",
+        "attached video for this turn: source_id=", "current open editor clip (this turn only):",
+    )):
+        return f"Your saved work is still available. Check your clips before trying again with {provider}."
+    if any(marker in lower for marker in (
         "closed stdout", "stream disconnected", "request timed out", "connection reset",
         "transport channel closed", "stderr_tail=",
     )):

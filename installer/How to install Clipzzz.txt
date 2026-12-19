@@ -1,4 +1,4 @@
-CLIPZZZ 2.0.16 | WINDOWS
+CLIPZZZ 2.0.17 | WINDOWS
 ========================
 
 You need Windows 10 or 11 on an x64 PC (Intel or AMD). Clipzzz takes
@@ -29,6 +29,11 @@ Python, Node or FFmpeg yourself.
    and selected media. Check the provider before sharing private work.
 
 4. Create a show, pick a template and choose "Start clipping".
+   - YouTube: choose Paste a link in Studio. Paste one public video you
+     have permission to download and edit. Choose Clip full show, Find a
+     moment, Auto reframe or Caption a clip. Check the show and confirm.
+     Clipzzz sets up the downloader automatically. You need internet and
+     space for the video. If access is restricted, use your local file.
    - Full episode: Import video > Clip full show. Select your show,
      brand template and clipping agent, then click Start processing.
    - One moment: open Show folder, copy the episode there and describe
@@ -42,6 +47,7 @@ Python, Node or FFmpeg yourself.
 
 Default folders under your Windows profile:
   Videos\Clipzzz Episodes    Original episodes, in one folder per show
+  Videos\Clipzzz Imports     Originals saved from video links
   Videos\Clipzzz Clips       Exported clips
   Pictures\Clipzzz Images    Generated images
   AppData\Local\Clipzzz      Library, preferences, cache and logs
@@ -50,8 +56,8 @@ Your videos and library are separate from the program files. Back them up
 separately. Review any support ZIP, screenshot or recording before sharing it.
 
 UPDATES
-This is the first version with in-app updates. From now on, look for the
-arrow beside Alerts, or open Settings > Check for updates. Small updates
+From 2.0.16, look for the arrow beside Alerts or open Settings > Check
+for updates. Earlier versions need the full installer once. Small updates
 download in the background; larger ones ask first. Choose Update & restart
 when it suits you. Finish exports and AI work before restarting. You can
 turn automatic checks off in the same dialog.

@@ -10,7 +10,7 @@
   #define OutputDir "..\build\installer"
 #endif
 #ifndef AppVersion
-  #define AppVersion "2.0.16"
+  #define AppVersion "2.0.17"
 #endif
 
 #ifndef Preview

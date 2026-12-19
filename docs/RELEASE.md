@@ -18,7 +18,7 @@ py -3.10 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 npm --prefix frontend ci
 npm --prefix frontend run build
-.\.venv\Scripts\python.exe scripts\build_installer.py --full --version 2.0.16
+.\.venv\Scripts\python.exe scripts\build_installer.py --full --version 2.0.17
 ```
 
 Use `--iscc "C:\path\to\ISCC.exe"` if automatic detection fails. The default output is `build\installer`. Use `--out` for a separate destination. A release number already present under that destination is not reused. `--stage-only` prepares the runtime without compiling the installer or recording a release.
@@ -38,8 +38,8 @@ The builder:
 3. From a reviewed Git revision, create a ZIP without history, ignored files or local workspace state. If starting from a source snapshot, use the original verified ZIP rather than archiving a working directory.
 
 ```powershell
-git archive --format=zip --prefix=Clipzzz-2.0.16/ -o Clipzzz-2.0.16-source.zip v2.0.16
-Get-FileHash -Algorithm SHA256 '.\Clipzzz-2.0.16-source.zip', '.\build\installer\Clipzzz Setup.exe'
+git archive --format=zip --prefix=Clipzzz-2.0.17/ -o Clipzzz-2.0.17-source.zip v2.0.17
+Get-FileHash -Algorithm SHA256 '.\Clipzzz-2.0.17-source.zip', '.\build\installer\Clipzzz Setup.exe'
 ```
 
 4. Extract the source ZIP into an empty directory and check that it contains the same revision, including the hidden application instructions and dependency lists. Test setup there. Generate SHA-256 checksums **after** the last change or signing operation.
@@ -53,18 +53,18 @@ The installed Windows app checks `stan122man/clipzzz` for a **stable latest rele
 
 - **Original publisher:** use the Windows account that initialized the matching key. An ordinary release must not replace the public key. If you still have that account, make an offline encrypted backup with `.\.venv\Scripts\python.exe scripts\sign_update.py backup "E:\private\clipzzz-key.pem"` (choose private removable storage and enter the separate passphrase interactively). Use `restore` with that file on a replacement machine. Restore refuses to overwrite a key or import a different one. If the key is lost without a backup, existing installations cannot trust a newly generated key. Distribute a reviewed full installer manually.
 - **Forks:** set your own destinations in `backend/app/project.py` and the issue templates, change the Windows app identity, and run `.\.venv\Scripts\python.exe scripts\sign_update.py init` before building your first release. Put **only** its printed public value in `PUBLIC_KEY`, update project-specific tests and review the result. Do not ship your fork pointed at the upstream updater.
-- **Version changes:** keep the previous full build's `releases` folder in the local output directory. For the **next** version, update all the version references, rebuild, test and use `--full --with-update --version 2.0.17` in place of `--full --version 2.0.16` above. This creates a full installer plus a small patch for 2.0.16 from the very same stage. Both install 2.0.17 as the new baseline. Without the prior baseline, just build a full installer. Do not use a patch-only build as a GitHub release.
+- **Version changes:** keep the previous full build's `releases` folder in the local output directory. For the **next** version, update all the version references, rebuild, test and use `--full --with-update --version 2.0.18` in place of `--full --version 2.0.17` above. This creates a full installer plus a small patch for 2.0.17 from the very same stage. Both install 2.0.18 as the new baseline. Without the prior baseline, just build a full installer. Do not use a patch-only build as a GitHub release.
 
-For 2.0.16, sign the final installer bytes, then verify the file you intend to upload. This is **not** Windows Authenticode signing. If you sign the EXE with a Windows certificate, do that **before** creating this manifest.
+For 2.0.17, use `--full --with-update --version 2.0.17` with the 2.0.16 baseline, then sign the final installer and patch bytes, then verify the file you intend to upload. This is **not** Windows Authenticode signing. If you sign the EXE with a Windows certificate, do that **before** creating this manifest.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
 $folder = ".\build\installer"
-& $python scripts\sign_update.py sign --dir $folder --version 2.0.16 --notes "In-app updates, GitHub feedback, X messages and optional support captures."
+& $python scripts\sign_update.py sign --dir $folder --version 2.0.17 --update-from 2.0.16 --notes "Import public YouTube links, with automatic downloader setup and repair."
 & $python scripts\sign_update.py verify --dir $folder
 ```
 
-For a paired 2.0.17 build, change the version and notes and **add** `--update-from 2.0.16` to the sign command. This signs both `Clipzzz Setup.exe` and `Clipzzz Update 2.0.17.exe`. Never edit the EXEs, manifest or version after signing.
+For a paired 2.0.18 build, change the version and notes and **add** `--update-from 2.0.17` to the sign command. This signs both `Clipzzz Setup.exe` and `Clipzzz Update 2.0.18.exe`. Never edit the EXEs, manifest or version after signing.
 
 ## 5. Publish only the reviewed assets
 

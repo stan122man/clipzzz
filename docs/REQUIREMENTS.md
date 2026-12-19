@@ -6,6 +6,7 @@
 - **Storage:** About 3.4 GB with AI subtitles, plus space for your videos. This includes the app and the default speech model (`large-v3-turbo`), which downloads the first time you transcribe a video.
 - The full installer supplies a Python 3.10 runtime, speech libraries, local camera models, FFmpeg and FFprobe. Some optional features require additional downloads.
 - An NVIDIA GPU with a compatible driver can accelerate transcription and H.264 encoding. CPU transcription and software H.264 are supported. Some features may be slow on CPU.
+- **YouTube imports:** internet access to the video host and GitHub, plus space for the downloaded original and temporary media. Clipzzz sets up yt-dlp and, if necessary, Deno automatically. Local file imports do not need these extra downloads.
 - An AI account is optional. AI-assisted workflows require your own configured cloud or local model. Model size, memory and account requirements depend on the provider.
 
 **Linux and macOS coming soon.** [Tell me which platform you’re waiting for](https://github.com/stan122man/clipzzz/discussions/new?category=general).

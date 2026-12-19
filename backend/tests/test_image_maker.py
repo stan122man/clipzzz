@@ -227,8 +227,16 @@ def test_interrupted_archive_copy_does_not_leave_partial_image(tmp_path,monkeypa
 
 
 def test_images_root_defaults_to_user_pictures_and_can_be_configured(tmp_path,monkeypatch):
+    # Keep this independent of the machine's Pictures location (e.g. OneDrive).
+    monkeypatch.setenv('USERPROFILE', str(tmp_path))
+    monkeypatch.setenv('HOME', str(tmp_path))
+    monkeypatch.setattr('backend.app.config._windows_known_folder', lambda guid: None)
     monkeypatch.delenv('STANLEY_IMAGES_DIR',raising=False)
-    assert AppConfig.from_env().generated_images_dir==Path.home()/'Pictures'/'Clipzzz Images'
+    assert AppConfig.from_env().generated_images_dir == tmp_path/'Pictures'/'Clipzzz Images'
+    redirected = tmp_path/'redirected-pictures'
+    monkeypatch.setattr('backend.app.config._windows_known_folder',
+                        lambda guid: redirected if guid == '{33E28130-4E1E-4676-835A-98395C3BC3BB}' else None)
+    assert AppConfig.from_env().generated_images_dir == redirected/'Clipzzz Images'
     monkeypatch.setenv('STANLEY_IMAGES_DIR',str(tmp_path/'custom-images'))
     assert AppConfig.from_env().generated_images_dir==tmp_path/'custom-images'
 

@@ -57,6 +57,10 @@ class OperationError(RuntimeError):
     pass
 
 
+class SourceBusyError(OperationError):
+    """A different edit is already using this video. Safe to show in the importer."""
+
+
 EPISODE_LIBRARY_EXTENSIONS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
 
@@ -4111,9 +4115,14 @@ class StudioOperations:
             )
             if active_target == target_stage and active_profile == profile_id and template_matches:
                 return active
-            raise OperationError(
-                f"this source already has an active {active_target} job for {active_profile}; "
-                "wait for it to finish or cancel it before requesting a different processing target"
+            # Keep the task identifiable in Activity without exposing an
+            # internal stage name or a show/profile ID in the dialog.
+            task = {
+                "proxy": "proxy", "transcript": "transcription", "candidates": "clip search",
+                "codex_auto_clip": "Auto Clip", "auto_reframe": "Auto Reframe", "caption_clip": "captioning",
+            }.get(active_target, "processing")
+            raise SourceBusyError(
+                f"Clipzzz is already working on this video. Let the active {task} job finish or cancel it in Activity."
             )
         return self.jobs.create_processing_job(source_id, profile_id, target_stage, template_id=template_id, model=model)
 

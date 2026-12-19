@@ -52,6 +52,71 @@ function jsonResponse(payload: unknown): Response {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("CodexChatPanel", () => {
+  it.each(["current", "legacy", "index"])("keeps %s background work out of user bubbles, history and fresh chat", async variant => {
+    const index = variant === "index";
+    const prefix = index ? "Moment index" : "Auto Clip";
+    const label = (index ? "Find moments" : "Auto Clip") + " · Episode 2.1";
+    const prompt = prefix + " — Episode 2.1 [abcdefghijk].mp4. Work only on source ID src-secret. Private rules and clip examples";
+    const activity = variant === "current" ? { type: "text", text: label, activity: "auto_clip" } : { type: "text", text: prompt };
+    const session = { id: "background", profile_id: profiles[0].id, template_id: templates[0].id, model: "claude-opus",
+      title: variant === "current" ? label : prompt.slice(0, 80), updated_at: "2026-12-18", context_tokens: 100000 };
+    const user = "Auto Clip — can you change the framing?";
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/agent/codex/status")) return jsonResponse({ configured: true, model: "claude-opus" });
+      if (url.includes("/agent/codex/sessions?")) return jsonResponse([session]);
+      if (url.endsWith("/agent/codex/sessions/background")) return jsonResponse({ ...session, messages: [
+        { role: "user", content: [activity] },
+        { role: "assistant", content: [{ type: "tool_use", name: "get_moment_index" },
+          ...Array.from({ length: 32 }, () => ({ type: "tool_use", name: "get_transcript" })),
+          { type: "text", text: "Selected three clips." }] },
+        { role: "user", content: [{ type: "text", text: user }] },
+      ] });
+      throw new Error(url);
+    }));
+    const { container } = render(<CodexChatPanel activeProfileId={profiles[0].id} brandTemplateId={templates[0].id}
+      inline onActivity={vi.fn()} open profiles={profiles} templates={templates} />);
+    expect(await screen.findByText("Selected three clips.")).toBeInTheDocument();
+    expect(container.querySelector(".codex-activity")).toHaveTextContent(label);
+    expect(screen.getAllByText("Reading the transcript")).toHaveLength(1);
+    expect(container.querySelectorAll(".codex-user")).toHaveLength(1);
+    expect(screen.getByText(user)).toBeInTheDocument();
+    expect(container.innerHTML).not.toMatch(/Work only|src-secret|Private rules|get_moment_index/);
+    fireEvent.click(screen.getByRole("button", { name: "Continue in fresh chat" }));
+    const handoff = (container.querySelector("textarea") as HTMLTextAreaElement).value;
+    expect(handoff).toContain(user);
+    expect(handoff).toContain(label);
+    expect(handoff).not.toMatch(/Work only|src-secret|Private rules|User: Auto Clip ·/);
+  });
+
+  it("shows an active import's finished reply without reloading Studio or losing the draft", async () => {
+    const session = { id: "working", profile_id: profiles[0].id, template_id: templates[0].id,
+      title: "Auto Clip · Episode", updated_at: "2026-12-18", model: "claude-opus" };
+    const activity = { role: "user", content: [{ type: "text", activity: "auto_clip", text: session.title }] };
+    let reads = 0;
+    vi.stubGlobal("fetch", vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith("/agent/codex/status")) return jsonResponse({ configured: true, model: "claude-opus" });
+      if (url.includes("/agent/codex/sessions?")) return jsonResponse([session]);
+      if (url.endsWith("/agent/codex/sessions/working")) {
+        if (++reads === 1) return jsonResponse({ ...session, activity_pending: true, messages: [activity] });
+        return jsonResponse({ ...session, messages: [activity, { role: "assistant", content: [{ type: "text", text: "Two moments found." }] }] });
+      }
+      throw new Error(url);
+    }));
+    const { container } = render(<CodexChatPanel activeProfileId={profiles[0].id} brandTemplateId={templates[0].id}
+      inline onActivity={vi.fn()} open profiles={profiles} templates={templates} />);
+    await screen.findByText("Finding moments…");
+    const field = container.querySelector("textarea")!;
+    fireEvent.change(field, { target: { value: "Change the font" } });
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    await screen.findByText("Two moments found.", {}, { timeout: 4500 });
+    expect(field).toHaveValue("Change the font");
+    expect(screen.getByRole("button", { name: "Send" })).toBeEnabled();
+    expect(screen.queryByText("Finding moments…")).not.toBeInTheDocument();
+    expect(reads).toBe(2);
+  });
+
   it("selects slow history immediately while another chat streams and ignores a late selection response", async () => {
     const sessions=[{id:"running",profile_id:"show-interviews",template_id:"template-interviews",title:"Running edit",model:"gpt-6-astra",updated_at:"2026-09-15"},{id:"other",profile_id:"show-interviews",template_id:"template-interviews",title:"Other chat",model:"gpt-6-astra",updated_at:"2026-09-14"}];
     let resolveOther!: (r:Response)=>void;

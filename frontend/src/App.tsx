@@ -28,6 +28,7 @@ import {
   Inbox,
   Info,
   Keyboard,
+  Link2,
   LoaderCircle,
   MessageSquareWarning,
   Palette,
@@ -43,6 +44,7 @@ import {
   X,
 } from "lucide-react";
 import { api } from "./api";
+import type { LinkResult } from "./components/VideoLinkImport";
 import brandLogo from "./assets/branding/stanley-crab-128.png";
 import { useBackgroundRefresh } from "./lib/useBackgroundRefresh";
 import { PreviewStage } from "./components/PreviewStage";
@@ -85,6 +87,7 @@ const BrandTemplatePickerDialog = lazy(() => import("./components/WorkspacePages
 const DiscoveryPage = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.DiscoveryPage })));
 const HomePage = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.HomePage })));
 const ImportAssignmentDialog = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.ImportAssignmentDialog })));
+const VideoLinkImport = lazy(() => import("./components/VideoLinkImport"));
 const InsightsPage = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.InsightsPage })));
 const ProfileHub = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.ProfileHub })));
 const ProfileSetupPage = lazy(() => import("./components/WorkspacePages").then(m => ({ default: m.ProfileSetupPage })));
@@ -168,6 +171,37 @@ export function App() {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [importBusy, setImportBusy] = useState(false);
   const [importMenuOpen, setImportMenuOpen] = useState(false);
+  const [linkPrompt, setLinkPrompt] = useState<string | null>(null);
+  const [linkSlot, setLinkSlot] = useState<HTMLDivElement | null>(null);
+  const linkImportOpen = linkPrompt !== null;
+  const setLinkImportOpen = useCallback((open: boolean) => setLinkPrompt(open ? "" : null), []);
+  const [studioImportJobId, setStudioImportJobId] = useState<string>();
+  const [linkTransferId, setLinkTransferId] = useState(() => {
+    try { return sessionStorage.getItem("clipzzz.linkImport") ?? ""; } catch { return ""; }
+  });
+  useEffect(() => {
+    // Reloads resume polling by opaque ID, never by persisting the pasted URL.
+    try {
+      if (linkTransferId) sessionStorage.setItem("clipzzz.linkImport", linkTransferId);
+      else sessionStorage.removeItem("clipzzz.linkImport");
+    } catch { /* Private browsing or storage disabled. */ }
+  }, [linkTransferId]);
+  useEffect(() => {
+    if ((view !== "studio" && view !== "review") || linkImportOpen || linkTransferId) return;
+    const pasteVideo = (event: ClipboardEvent) => {
+      if (event.defaultPrevented || document.querySelector('[role="dialog"],[aria-modal="true"]')) return;
+      if (event.target instanceof Element && event.target.closest("input,textarea,select,[contenteditable],[role=textbox]")) return;
+      const text = event.clipboardData?.getData("text/plain").trim() ?? "";
+      if (!/^(?:https?:\/\/|(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\/)\S+$/i.test(text) || text.length > 8192) return;
+      // An explicit paste on the workspace only fills the form. The user still
+      // chooses the show and confirms before any request goes to the video host.
+      event.preventDefault();
+      setImportMenuOpen(false);
+      setLinkPrompt(text);
+    };
+    window.addEventListener("paste", pasteVideo);
+    return () => window.removeEventListener("paste", pasteVideo);
+  }, [linkImportOpen, linkTransferId, view]);
   const [captionImportBusy, setCaptionImportBusy] = useState(false);
   const [captionImportJobId, setCaptionImportJobId] = useState<string | null>(null);
   const [autoReframeBusy, setAutoReframeBusy] = useState(false);
@@ -463,6 +497,7 @@ export function App() {
       }
       observedNotificationIdsRef.current = new Set(data.notifications.map((item) => item.id));
       setBootstrap(data);
+      if (data.activeLinkImportId) setLinkTransferId(data.activeLinkImportId);
       persistedProfileIdRef.current = data.activeProfileId;
       persistedSourceIdRef.current = data.activeSourceId;
       setBootstrapError(null);
@@ -912,6 +947,28 @@ export function App() {
       if (mode === "caption") setCaptionImportBusy(false); else setAutoReframeBusy(false);
     }
   }, [pendingQuickImport]);
+
+  const finishLinkImport = useCallback(async ({ mode, profileId, sourceId, jobId }: LinkResult) => {
+    setActiveProfileId(profileId);
+    setActiveSourceId(sourceId);
+    if (mode === "caption" && jobId) setCaptionImportJobId(jobId);
+    if (mode === "studio") setStudioImportJobId(jobId);
+    if (mode === "auto_reframe" && jobId) setAutoReframeJobId(jobId);
+    const messages = {
+      auto: "Video imported. The clipping agent is scanning the full episode.",
+      studio: "Video imported. Once the transcript is ready, ask Studio for a specific moment.",
+      caption: "Video imported. The clip will open when the captions are ready.",
+      auto_reframe: "Video imported. Adding captions and reframing for 9:16.",
+    };
+    setToast({ kind: "success", message: messages[mode] });
+    await loadBootstrap();
+    if (mode === "studio") await navigateToView("studio", sourceId);
+    if (mode === "auto") {
+      setClipCategory(categoryForProfile(bootstrap?.profiles ?? [], profileId));
+      setOpenFullShow(null);
+      await navigateToView("review");
+    }
+  }, [bootstrap?.profiles, loadBootstrap, navigateToView]);
 
   const confirmImport = useCallback(async (profileId: string, templateId: string, model?: string) => {
     if (!pendingImport) return;
@@ -1495,6 +1552,7 @@ export function App() {
     onRetryEditor: () => void editorAgent.retry(),
     onActivity: () => loadBootstrap(),
     onImport: () => void handleImport(),
+    onImportLink: () => setLinkImportOpen(true),
     onOpenCandidate: (id: string, order: string[], clipTime?: number) => void selectCandidate(id, order, clipTime),
     onOpenLibrary: () => {
       setClipCategory(categoryForProfile(bootstrap?.profiles ?? [], activeProfileId));
@@ -1578,6 +1636,7 @@ export function App() {
           ><ArrowLeft size={16} /></button>
           <div className="editor-command-title">{candidate ? <strong>{candidate.title}</strong> : <strong>Clip editor</strong>}</div>
           <div className="topbar-spacer" />
+          {linkTransferId && !linkImportOpen && <div ref={setLinkSlot} className="link-import-slot" />}
           <button aria-label="Edit with AI" aria-expanded={codexOpen} className="secondary-button editor-agent-button" disabled={!candidate || candidateLoading} onClick={() => { setNotificationOpen(false); setAgentOpen(false); setCodexOpen((current) => !current); }} title="Edit this clip using your Studio chats" type="button"><Sparkles size={16} /> Edit with AI</button>
           {updates.indicator}
           <button aria-label={`Notifications${data.unreadNotifications ? `, ${data.unreadNotifications} unread` : ""}`} className="icon-button topbar-icon notification-button" onClick={openNotifications} type="button"><Bell size={16} />{data.unreadNotifications > 0 && <i>{Math.min(99, data.unreadNotifications)}</i>}</button>
@@ -1615,6 +1674,7 @@ export function App() {
             <button className={view === "settings" || view === "activity" || view === "home" || view === "profile" || view === "insights" || view === "discovery" ? "active" : ""} data-tour="nav-settings" onClick={() => void navigateToView("settings")} type="button"><Settings2 size={15} /> Settings</button>
           </nav>
           <div className="topbar-spacer topbar-crab-host"><TopBarCrab /></div>
+          {linkTransferId && !linkImportOpen && <div ref={setLinkSlot} className="link-import-slot" />}
           {liveJobs > 0 && <span className="processing-chip"><i /> {liveJobs} {pausedJobs === liveJobs ? "paused" : "active"}</span>}
           {updates.indicator}
           <button aria-label={`Notifications${data.unreadNotifications ? `, ${data.unreadNotifications} unread` : ""}`} className="secondary-button notification-button topbar-compact-action" onClick={openNotifications} title="Alerts" type="button"><Bell size={15} /> Alerts{data.unreadNotifications > 0 && <i>{Math.min(99, data.unreadNotifications)}</i>}</button>
@@ -1633,6 +1693,10 @@ export function App() {
             {importMenuOpen && <>
               <button aria-label="Close import menu" className="import-menu-backdrop" onClick={() => setImportMenuOpen(false)} type="button" />
               <div className="import-menu" role="menu">
+                <button onClick={() => { setImportMenuOpen(false); setLinkImportOpen(true); }} role="menuitem" type="button">
+                  <Link2 size={16} />
+                  <span><strong>{linkTransferId ? "View link import" : "Paste a link"}</strong><small>{linkTransferId ? "Check the progress of your video" : "Import from YouTube or a public video URL"}</small></span>
+                </button>
                 <button disabled={importBusy} onClick={() => { setImportMenuOpen(false); void handleImport(); }} role="menuitem" type="button">
                   <Upload size={16} />
                   <span><strong>Clip full show</strong><small>Import a long video and find the best clips automatically</small></span>
@@ -1662,6 +1726,7 @@ export function App() {
         candidates={data.candidates}
         jobs={data.jobs}
         reviewPosition={reviewPosition}
+        studioImportJobId={studioImportJobId}
         importBusy={importBusy}
         profiles={data.profiles}
         sources={profileSources}
@@ -1820,6 +1885,16 @@ export function App() {
 
       {pendingImport && <ImportAssignmentDialog busy={importBusy} discoveryTitle={pendingImport.discovery?.title} duplicateCheck={pendingImport.duplicateCheck} existingInDestination={Boolean(pendingImport.discovery && pendingImport.duplicateCheck.source && data.candidates.some((item) => item.sourceId === pendingImport.duplicateCheck.source!.id && item.profileId === pendingImport.discovery!.profileId))} existingProfileIds={existingImportProfileIds} fixedProfileId={pendingImport.discovery?.profileId} initialProfileId={pendingImport.discovery?.profileId ?? activeProfileId} onCancel={() => setPendingImport(null)} onConfirm={(profileId, templateId, model) => void confirmImport(profileId, templateId, model)} onLinkExisting={(sourceId) => void linkExistingDiscoveryImport(sourceId)} onReprocess={(sourceId, profileId, templateId, model) => void reprocessExistingImport(sourceId, profileId, templateId, model)} path={pendingImport.path} profiles={data.profiles} templates={data.templates} />}
       {pendingQuickImport && <BrandTemplatePickerDialog busy={captionImportBusy || autoReframeBusy} initialProfileId={activeProfileId} mode={pendingQuickImport.mode} onCancel={() => setPendingQuickImport(null)} onConfirm={(profileId, templateId) => void confirmQuickImport(profileId, templateId)} path={pendingQuickImport.path} profiles={data.profiles} templates={data.templates} />}
+      {(linkImportOpen || linkTransferId) && <VideoLinkImport
+        open={linkImportOpen} statusSlot={linkSlot} initialUrl={linkPrompt ?? ""} transferId={linkTransferId} initialProfileId={activeProfileId}
+        profiles={data.profiles} templates={data.templates} onOpen={setLinkImportOpen}
+        onTransfer={setLinkTransferId} onComplete={finishLinkImport} onRefresh={loadBootstrap}
+        onLocal={mode => {
+          if (mode === "auto_reframe") void handleAutoReframeImport();
+          else if (mode === "caption") void handleCaptionImport();
+          else void handleImport();
+        }}
+      />}
 
       </Suspense>
       </ErrorBoundary>

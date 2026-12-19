@@ -104,6 +104,8 @@ backend/app/services/image_maker_runner.py
 backend/app/services/image_references.py
 backend/app/services/jobs.py
 backend/app/services/library_backups.py
+backend/app/services/link_imports.py
+backend/app/services/link_worker.py
 backend/app/services/media.py
 backend/app/services/model_catalog.py
 backend/app/services/moment_index.py
@@ -136,6 +138,7 @@ backend/app/services/timelines.py
 backend/app/services/transcription.py
 backend/app/services/usage_analytics.py
 backend/app/services/voice.py
+backend/app/services/youtube_tool.py
 backend/app/story_api.py
 backend/app/update_manifest.py
 backend/app/version_info.py

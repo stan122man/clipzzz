@@ -27,6 +27,8 @@ https://github.com/user-attachments/assets/5f93dd81-89f7-49e1-b2ac-8840bde65775
 
 ## What do you want to clip?
 
+**A YouTube link (2.0.17 and later).** In Studio, click **Paste a link** or press **Ctrl+V** outside a text field. Choose what you want to make, pick a show and confirm. Clipzzz saves the video on your PC. There’s no separate downloader to install. Use a public video you have permission to download and edit. [How link imports work](docs/FIRST_CLIP.md#i-have-a-youtube-link)
+
 **A full episode.** Choose **Import video → Clip full show**. Clipzzz finds moments that make sense on their own, cuts them, reframes the shot and adds timed captions. Let the episode decide the number of clips, or ask for a specific number in Studio.
 
 > “Find every story that works on its own. Keep the setup and the payoff. Skip the ads.”

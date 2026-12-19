@@ -19,6 +19,7 @@ no yt-dlp, no subtitles -> empty sections with a short note).
 from __future__ import annotations
 
 import json
+import math
 import re
 import shutil
 import sys
@@ -114,6 +115,32 @@ def _clean_chapters(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
         chapters.append({"start_s": round(float(item.get("start_time") or 0), 1), "end_s": round(float(item.get("end_time") or 0), 1),
                          "title": title, "ad": bool(_AD_CHAPTER.search(title))})
     return chapters
+
+
+def youtube_evidence(info: dict[str, Any]) -> dict[str, Any]:
+    """Keep clip-selection evidence, never an extractor dump or signed media URLs."""
+    def number(value):
+        return value if isinstance(value, (int, float)) and math.isfinite(value) else None
+
+    def title(value):
+        return re.sub(r"https?://\S+", "", str(value or ""), flags=re.I).strip()[:500]
+
+    def entries(key):
+        rows = info.get(key)
+        for row in rows if isinstance(rows, list) else ():
+            if not isinstance(row, dict):
+                continue
+            start, end = number(row.get("start_time")), number(row.get("end_time"))
+            if start is None or end is None or end <= start:
+                continue
+            detail = {"title": title(row.get("title"))} if key == "chapters" else {"value": number(row.get("value"))}
+            yield {"start_time": start, "end_time": end, **detail}
+
+    return {
+        "id": info.get("id"), "title": title(info.get("title")), "duration": number(info.get("duration")),
+        "view_count": number(info.get("view_count")), "comment_count": number(info.get("comment_count")),
+        "heatmap": list(entries("heatmap")), "chapters": list(entries("chapters")),
+    }
 
 
 def youtube_summary(info: dict[str, Any]) -> dict[str, Any]:
@@ -290,13 +317,23 @@ class EpisodeSignalService:
             temporary.unlink(missing_ok=True)
 
     # -- sources -----------------------------------------------------------
+    def remember_youtube_import(self, source_id: str, evidence: dict[str, Any]) -> None:
+        """The link importer already has the replay graph. No second network request."""
+        try:
+            data = self._load(source_id)
+            data["youtube"] = {"fetched_at": self.now(), "info": evidence}
+            self._save(source_id, data)
+        except OSError:
+            pass  # A cache write failure must not fail an already registered video.
+
     def _youtube(self, video_id: str) -> dict[str, Any]:
         """Raw replay graph and chapters; peaks are worked out on every read so tuning applies to the cache."""
         url = f"https://www.youtube.com/watch?v={video_id}"
-        command = [*_ytdlp_command(getattr(self.config, "ytdlp_path", "yt-dlp")), "--skip-download", "--no-warnings", "--no-playlist", "-j", url]
+        command = [*_ytdlp_command(getattr(self.config, "ytdlp_path", "yt-dlp")),
+                   "--ignore-config", "--no-plugin-dirs", "--no-cache-dir",
+                   "--skip-download", "--no-warnings", "--no-playlist", "-j", url]
         info = json.loads(self.run(command, lambda: False, 90.))
-        keep = ("id", "title", "view_count", "comment_count", "duration", "heatmap", "chapters")
-        return {key: info.get(key) for key in keep}
+        return youtube_evidence(info)
 
     def _subtitles(self, original: Path, fingerprint: list[Any]) -> dict[str, Any]:
         best: tuple[int, str, list[dict[str, Any]]] = (0, "", [])

@@ -98,6 +98,13 @@ wheel build recipes. The tools and wheels are not relicensed under MIT.
 - **OpenCV (`opencv-python-headless`)** — Apache License 2.0 (https://opencv.org/)
 - **PyAV** — BSD 3-Clause License (https://github.com/PyAV-Org/PyAV)
 - **yt-dlp** — The Unlicense (https://github.com/yt-dlp/yt-dlp)
+  The Python package above ships with the app. YouTube imports separately
+  fetch the official Windows yt-dlp distribution on demand. Its bundled
+  components have their own notices: https://github.com/yt-dlp/yt-dlp#license
+  Updates may use https://github.com/yt-dlp/yt-dlp-nightly-builds.
+  If no supported JavaScript runtime is available, Clipzzz also fetches Deno
+  from https://github.com/denoland/deno/releases. These additional downloads
+  are not bundled in the Clipzzz installer.
 - **Pillow** — MIT-CMU License (https://python-pillow.org/)
 
 ---

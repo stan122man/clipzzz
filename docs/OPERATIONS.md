@@ -12,10 +12,17 @@ The installed app and a checkout use different databases and window profiles. Th
 | Source library | `%LOCALAPPDATA%\Clipzzz\source-data\stanley.db` |
 | Source runtime and browser state | `%LOCALAPPDATA%\Clipzzz\source-desktop` and `source-window` |
 | Episodes | `%USERPROFILE%\Videos\Clipzzz Episodes\<show>` |
+| Video link originals | `%USERPROFILE%\Videos\Clipzzz Imports` (beside the episode library) |
 | Finished clips | `%USERPROFILE%\Videos\Clipzzz Clips` |
 | Generated images | `%USERPROFILE%\Pictures\Clipzzz Images` |
 
 On first launch, create a show and choose its look. Alternatively put each show's episodes in a separate folder under the episode library. Use **Import video → Clip full show** for automatic clipping, or **Show folder** and a specific request in Studio. Placing a file in a folder does not, by itself, ask the AI to make clips. [First clip guide](FIRST_CLIP.md)
+
+## Video links
+
+Use **Paste a link** in Studio for a single public video you have the right to use. The video host receives a request after you confirm. Clipzzz does not use your browser cookies. A downloaded original is saved in **Clipzzz Imports** beside the episode library, not in the temporary cache. Include these videos in your backups.
+
+The Windows app downloads its YouTube tool from the official yt-dlp releases on GitHub, and Deno if needed. It verifies the downloads and checks for newer versions on subsequent use. It can fall back to a verified copy or reinstall a damaged tool. If setup fails, check internet access to GitHub and free space, then retry. Unavailable videos are a separate issue: check the URL, try it signed out, or import your own local file.
 
 ## Back up before upgrading
 

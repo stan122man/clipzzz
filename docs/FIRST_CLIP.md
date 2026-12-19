@@ -26,6 +26,15 @@ A **show** is a collection of episodes with a saved look. Give it a name, choose
 
 ## 2. Pick a starting point
 
+### I have a YouTube link
+
+1. Copy a public video or Short you own or have permission to download and edit. Choose **Paste a link** in Studio or **Import video → Paste a link**. You can also press **Ctrl+V** on the Studio workspace outside a text field. Nothing downloads until you confirm.
+2. Choose **Clip full show** to find and edit standout moments across the whole video, **Find a moment** to ask Studio for a specific scene, **Auto reframe** for vertical video with captions, or **Caption a clip** for subtitles without recutting.
+3. Check the show, template and model as applicable. Choose the import button for that workflow. The first YouTube import sets up the downloader automatically. Select **Run in background** to keep working or **Cancel import** to stop the download.
+4. For **Find a moment**, wait for the transcript to appear in Studio, then ask for the scene you want. For **Clip full show**, look in **Recent clips** as the clips finish. Studio shows **Finding moments…** while the AI chooses clips, not the instructions it uses to do the work.
+
+One public video at a time, not a playlist. Some other public video URLs work too. Private, removed, login-only or region-restricted videos may be unavailable. Use a local file if the host will not serve the video. [Where files go and how to troubleshoot](OPERATIONS.md#video-links)
+
 ### I want clips from a full episode
 
 1. Click **Import video → Clip full show** and select the episode.

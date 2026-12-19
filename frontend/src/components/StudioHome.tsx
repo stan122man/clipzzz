@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
-import { ArrowUpRight, Check, ChevronDown, Clapperboard, FolderOpen, LoaderCircle, Maximize2, Minimize2, Play, Trash2, Upload } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Clapperboard, FolderOpen, Link2, LoaderCircle, Maximize2, Minimize2, Play, Trash2, Upload } from "lucide-react";
 import { api } from "../api";
 import type { CandidateSummary, ClipTemplate, ProcessingJob, Profile, Source } from "../types";
 import { newestClipFirst, reviewGroups, type ReviewGroup } from "../lib/clipReview";
@@ -29,11 +29,13 @@ interface StudioHomeProps {
   onProfileChange: (profileId: string) => void;
   candidates: CandidateSummary[];
   jobs?: ProcessingJob[];
+  studioImportJobId?: string;
   reviewPosition?: RefObject<ReviewPosition>;
   sources: Source[];
   templates: ClipTemplate[];
   importBusy: boolean;
   onImport: () => void;
+  onImportLink?: () => void;
   onOpenCandidate: (candidateId: string, order: string[], clipTime?: number) => void;
   onOpenLibrary: () => void;
   onOpenSetup: () => void;
@@ -164,11 +166,13 @@ function StudioHomeComponent({
   onProfileChange,
   candidates,
   jobs,
+  studioImportJobId,
   reviewPosition,
   sources,
   templates,
   importBusy,
   onImport,
+  onImportLink,
   onOpenCandidate,
   onOpenLibrary,
   onActivity,
@@ -187,6 +191,8 @@ function StudioHomeComponent({
   const splitterCleanupRef = useRef<(() => void) | null>(null);
 
   const profileId = activeProfileId || profiles[0]?.id;
+  const imported = studioImportJobId && jobs?.find(job => job.id === studioImportJobId && job.profileId === profileId);
+  const attached = imported && sources.find(source => source.id === imported.sourceId);
 
   const persistSplit = useCallback((next: number) => {
     const clamped = clampSplit(next);
@@ -421,6 +427,7 @@ function StudioHomeComponent({
       <section aria-label="Codex studio chat" className="studio-chat">
         <CodexChatPanel
           activeProfileId={profileId}
+          studioImport={imported && attached ? { id: imported.id, name: attached.name, status: imported.status } : undefined}
           brandTemplateId={defaultTemplate?.id}
           inline={active}
           defaultHistoryOpen={false}
@@ -500,9 +507,14 @@ function StudioHomeComponent({
                     <FolderOpen size={22} />
                     <strong>Start with an episode</strong>
                     <p>Import a long-form video, then ask the AI editor to clip the best moments in your show style.</p>
-                    <button className="primary-button" disabled={importBusy} onClick={onImport} type="button">
-                      {importBusy ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />} Import episode
-                    </button>
+                    <div className="studio-import-actions">
+                      <button className="primary-button" disabled={importBusy} onClick={onImport} type="button">
+                        {importBusy ? <LoaderCircle className="spin" size={14} /> : <Upload size={14} />} Import episode
+                      </button>
+                      {onImportLink && <button className="secondary-button" disabled={importBusy} onClick={onImportLink} type="button">
+                        <Link2 size={14} /> Paste a link
+                      </button>}
+                    </div>
                   </>
                 ) : (
                   <>

@@ -1875,6 +1875,7 @@ export function normalizeBootstrap(value: unknown): BootstrapData {
     templates: list(item.templates).map(normalizeTemplate),
     activeProfileId: text(pick(item, ["activeProfileId", "active_profile_id"]) ?? pick(activeProfileObject, ["id", "profile_id"])) || profiles[0]?.id,
     activeSourceId: text(pick(item, ["activeSourceId", "active_source_id"])) || undefined,
+    activeLinkImportId: text(item.activeLinkImportId) || undefined,
     sources: list(item.sources).map(normalizeSource),
     candidates: list(item.candidates ?? item.review_queue).map(normalizeCandidateSummary),
     jobs: list(item.jobs ?? item.processing_jobs).map(normalizeJob),
@@ -1893,6 +1894,25 @@ export function normalizeBootstrap(value: unknown): BootstrapData {
       channel: text(pick(capabilities, ["channel"])) === "beta" ? "beta" : "stable",
     },
   };
+}
+
+export type VideoLinkMode = "auto" | "studio" | "caption" | "auto_reframe";
+export interface VideoLinkTransfer {
+  id: string;
+  mode: VideoLinkMode;
+  profileId: string;
+  templateId?: string | null;
+  model?: string | null;
+  state: "working" | "adding" | "cancelling" | "cancelled" | "completed" | "failed" | "duplicate";
+  stage: string;
+  title: string;
+  received: number;
+  total: number;
+  speed: number;
+  directory: string;
+  error?: string;
+  sourceId?: string;
+  jobId?: string;
 }
 
 export class ApiError extends Error {
@@ -2250,6 +2270,18 @@ export const api = {
       durationSeconds: number(pick(item, ["duration_seconds", "durationSeconds"])),
     };
   },
+  async importLink(url: string, mode: VideoLinkMode, profileId: string, templateId?: string, model?: string): Promise<VideoLinkTransfer> {
+    return await request("/link-imports", {
+      method: "POST",
+      body: JSON.stringify({ url, mode, profile_id: profileId, template_id: templateId, model }),
+    }) as VideoLinkTransfer;
+  },
+  async linkStatus(id: string): Promise<VideoLinkTransfer> {
+    return await request("/link-imports/" + encodeURIComponent(id), { signal: AbortSignal.timeout(12000) }) as VideoLinkTransfer;
+  },
+  async cancelLink(id: string): Promise<VideoLinkTransfer> {
+    return await request("/link-imports/" + encodeURIComponent(id) + "/cancel", { method: "POST" }) as VideoLinkTransfer;
+  },
   async checkDuplicateSource(path: string): Promise<DuplicateSourceCheck> {
     const payload = record(await request("/sources/check-duplicate", {
       method: "POST",
@@ -2277,10 +2309,10 @@ export const api = {
       projectDataChanged: bool(pick(payload, ["project_data_changed", "projectDataChanged"])),
     };
   },
-  async importSource(path: string, profileId?: string, templateId?: string, model?: string): Promise<{ source?: Source; job?: ProcessingJob }> {
+  async importSource(path: string, profileId?: string, templateId?: string, model?: string, autoClip = true): Promise<{ source?: Source; job?: ProcessingJob }> {
     const payload = record(await request("/sources/import", {
       method: "POST",
-      body: JSON.stringify({ path, profile_id: profileId, template_id: templateId, auto_clip: true, model }),
+      body: JSON.stringify({ path, profile_id: profileId, template_id: templateId, auto_clip: autoClip, model }),
     }));
     const sourceValue = payload.source ?? payload.data;
     return {

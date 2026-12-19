@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Check, ChevronDown, ChevronRight, CircleAlert, History, LoaderCircle, Plus, Search, Send, Sparkles, Trash2, Wrench, X } from "lucide-react";
-import type { ClipTemplate, Profile } from "../types";
+import type { ClipTemplate, JobStatus, Profile } from "../types";
 import type { EditorChatContext } from "../lib/useEditorAgent";
 import { type AgentModel, agentModelLabel, effortSpecForModel, isOfferedAgentModel, loadAgentModels, normalizeEffortForModel, readSavedAgentModel, setAgentModels, upgradeAgentModel, useAgentModels } from "../lib/agentModels";
 import { ModelPicker } from "./ModelPicker";
@@ -31,10 +31,14 @@ interface ChatSessionSummary {
   model: string;
   updated_at: string;
   context_tokens?: number;
+  activity_pending?: boolean;
 }
+
+type SessionPayload = ChatSessionSummary & { messages?: Array<{ role?: string; content?: Array<Record<string, unknown>> }> };
 
 type ChatItem =
   | { kind: "user"; text: string }
+  | { kind: "activity"; text: string }
   | { kind: "text"; text: string }
   | { kind: "tool"; name: string; done: boolean; jobId?: string; count?: number };
 
@@ -74,6 +78,7 @@ interface ChatConversation {
   items: ChatItem[];
   input: string;
   busy: boolean;
+  activityPending?: boolean;
   loading?: boolean;
   loadingEpoch?: number;
   progress?: string;
@@ -134,6 +139,7 @@ function formatChatTimestamp(iso?: string, dateOnly = false): string {
 
 interface CodexChatPanelProps {
   open: boolean;
+  studioImport?: { id: string; name: string; status: JobStatus };
   onClose?: () => void;
   activeProfileId?: string;
   brandTemplateId?: string;
@@ -179,6 +185,9 @@ export function saveCodexPreference(key: "model" | "thinking", value: string): v
 
 const TOOL_LABELS: Record<string, string> = {
   list_sources: "Checking your videos",
+  get_moment_index: "Reviewing moments",
+  get_episode_highlights: "Checking audience reactions",
+  save_moment_index: "Saving moments",
   get_transcript: "Reading the transcript",
   search_transcript: "Searching the transcript",
   list_candidates: "Checking existing clips",
@@ -208,13 +217,42 @@ function newDraftKey(): string {
   return `draft-${Date.now()}-${draftSequence}`;
 }
 
-function messagesFromPayload(payload: { messages?: Array<{ role?: string; content?: Array<Record<string, unknown>> }> }): ChatItem[] {
+// A new window can still be connected to the previous desktop server until
+// pending jobs finish. Filter its old payload before caching, search or handoff.
+function legacyActivity(text: string, title = false): string | undefined {
+  const prefix = /^(Auto Clip|Moment index) — /.exec(text);
+  if (!prefix) return;
+  const marker = ". Work only on source ID ";
+  let end = text.indexOf(marker);
+  if (end < 0) {
+    end = text.lastIndexOf(".");
+    if (!title || text.length < 80 || end < 0 || !marker.startsWith(text.slice(end))) return;
+  }
+  const name = text.slice(prefix[0].length, end).split(/[\\/]/).pop()
+    ?.replace(/(?:\s*\[[A-Za-z0-9_-]{11}\])?\.(mp4|mkv|mov|webm|m4v|avi|ts|m2ts)$/i, "");
+  const action = prefix[1] === "Auto Clip" ? "Auto Clip" : "Find moments";
+  return name && !/^src-[a-f0-9]{24}$/.test(name) ? action + " · " + name : action;
+}
+
+function messagesFromPayload(payload: SessionPayload): ChatItem[] {
   const loaded: ChatItem[] = [];
+  let steps: Set<string> | undefined;
   for (const message of payload.messages ?? []) {
+    if (message.role === "user") steps = undefined;
     for (const block of message.content ?? []) {
       if (block.type === "text" && typeof block.text === "string" && block.text.trim()) {
-        loaded.push(message.role === "user" ? { kind: "user", text: block.text } : { kind: "text", text: block.text });
+        const legacy = legacyActivity(block.text);
+        if (legacy || block.activity === "auto_clip" || block.activity === "moment_index") {
+          steps = new Set();
+          loaded.push({ kind: "activity", text: legacy ?? block.text });
+        } else {
+          loaded.push(message.role === "user" ? { kind: "user", text: block.text } : { kind: "text", text: block.text });
+        }
       } else if (block.type === "tool_use" && typeof block.name === "string") {
+        // One badge per background step, not dozens of near-identical calls
+        // for each transcript window. Manual follow-ups keep their own tools.
+        if (steps?.has(block.name)) continue;
+        steps?.add(block.name);
         loaded.push({ kind: "tool", name: block.name, done: true, jobId: toolJobId(block.input) });
       }
     }
@@ -224,6 +262,7 @@ function messagesFromPayload(payload: { messages?: Array<{ role?: string; conten
 
 export function CodexChatPanel({
   open,
+  studioImport,
   onClose,
   activeProfileId,
   brandTemplateId,
@@ -290,6 +329,9 @@ export function CodexChatPanel({
   const endRef = useRef<HTMLDivElement | null>(null);
   const lastScrolledKeyRef = useRef<string | undefined>(undefined);
   const activeConversation = activeKey ? conversations[activeKey] : undefined;
+  const [importDraft, setImportDraft] = useState<{ jobId: string; key: string }>();
+  const attachedVideo = inline && !editorClip && studioImport && importDraft?.jobId === studioImport.id
+    && activeKey === importDraft.key && activeConversation?.profileId === profileId ? studioImport : undefined;
 
   useEffect(() => () => {
     loadAbortRef.current?.abort();
@@ -343,7 +385,9 @@ export function CodexChatPanel({
     try {
       const response = await fetch(`${API_ROOT}/agent/codex/sessions?limit=200`);
       if (response.ok) {
-        const list = (await response.json()) as ChatSessionSummary[];
+        const list = (await response.json() as ChatSessionSummary[]).map(session => ({
+          ...session, title: legacyActivity(session.title, true) ?? session.title,
+        }));
         setSessions(list);
         return list;
       }
@@ -397,7 +441,8 @@ export function CodexChatPanel({
           ? status.claude_configured ?? status.configured
           : status.codex_configured ?? status.configured));
   const independentProvider = isLocalModel || isGeminiModel || isGrokModel;
-  const canSend = providerReady && (independentProvider || !connectionIssue);
+  const canSend = providerReady && !activeConversation?.activityPending && (independentProvider || !connectionIssue)
+    && (!attachedVideo || attachedVideo.status === "completed");
 
   const loadSession = useCallback(async (session: ChatSessionSummary) => {
     loadAbortRef.current?.abort();
@@ -419,7 +464,7 @@ export function CodexChatPanel({
     try {
       const response = await fetch(`${API_ROOT}/agent/codex/sessions/${encodeURIComponent(session.id)}`, { signal: controller.signal });
       if (!response.ok) throw new Error("History unavailable");
-      const payload = await response.json() as ChatSessionSummary & { messages?: Array<{ role?: string; content?: Array<Record<string, unknown>> }> };
+      const payload = await response.json() as SessionPayload;
       if (epoch !== selectionEpoch.current) {
         setConversations((current) => {
           const existing = current[session.id];
@@ -435,8 +480,9 @@ export function CodexChatPanel({
         sessionId: session.id,
         profileId: payload.profile_id ?? session.profile_id,
         templateId: payload.template_id ?? session.template_id ?? undefined,
-        title: payload.title ?? session.title,
+        title: legacyActivity(payload.title ?? session.title, true) ?? payload.title ?? session.title,
         items: messagesFromPayload(payload),
+        activityPending: payload.activity_pending,
         input: "",
         busy: false,
         loading: false,
@@ -464,6 +510,38 @@ export function CodexChatPanel({
     }
   }, [updateConversation]);
 
+  // A saved Auto Clip chat can open while its worker is still choosing clips.
+  // Update just that conversation when the reply lands, never the user's draft.
+  const pendingSession = active && activeConversation?.activityPending ? activeConversation.sessionId : undefined;
+  useEffect(() => {
+    if (!pendingSession || !activeKey) return;
+    const controller = new AbortController();
+    let timer: number;
+    const checkReply = async () => {
+      try {
+        const response = await fetch(`${API_ROOT}/agent/codex/sessions/${encodeURIComponent(pendingSession)}`, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        if (response.status === 404) {
+          updateConversation(activeKey, item => ({ ...item, activityPending: false, error: "This conversation is no longer available." }));
+          return;
+        }
+        if (response.ok) {
+          const payload = await response.json() as SessionPayload;
+          if (!controller.signal.aborted && !payload.activity_pending) {
+            updateConversation(activeKey, item => item.sessionId === pendingSession && item.activityPending
+              ? { ...item, activityPending: false, items: messagesFromPayload(payload), updatedAt: payload.updated_at,
+                  contextTokens: payload.context_tokens ?? item.contextTokens }
+              : item);
+            return;
+          }
+        }
+      } catch { /* A local server restart can briefly interrupt a read. */ }
+      if (!controller.signal.aborted) timer = window.setTimeout(checkReply, 3000);
+    };
+    timer = window.setTimeout(checkReply, 2000);
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [pendingSession, activeKey, updateConversation]);
+
   useEffect(() => {
     const onPreference = (event: Event) => {
       const detail = (event as CustomEvent<{ key?: string; value?: string }>).detail;
@@ -488,6 +566,13 @@ export function CodexChatPanel({
     window.addEventListener("focus", check);
     return () => { window.clearInterval(timer); window.removeEventListener("online", check); window.removeEventListener("focus", check); };
   }, [active, connectionIssue, authNeeded, refreshStatus]);
+
+  // "Find a moment" opens a separate draft. Keep the old conversation intact,
+  // and never attach the import to a different chat or the manual editor.
+  useEffect(() => {
+    if (!inline || !open || !profileId || !studioImport || importDraft?.jobId === studioImport.id) return;
+    setImportDraft({ jobId: studioImport.id, key: createDraft(profileId, brandTemplateId) });
+  }, [inline, open, studioImport?.id, importDraft?.jobId, profileId, brandTemplateId, createDraft]);
 
   // When opening the floating AI popup inside a clip, default to a clean
   // conversation scoped to that clip rather than dropping into an older Studio
@@ -650,6 +735,7 @@ export function CodexChatPanel({
           model,
           ...(effectiveThinking ? { thinking: effectiveThinking } : {}),
           ...(context ? { editor_context: context } : {}),
+          ...(attachedVideo && !context ? { import_job_id: attachedVideo.id } : {}),
         }),
       });
       if (!response.ok || !response.body) {
@@ -759,7 +845,7 @@ export function CodexChatPanel({
         updatedAt: new Date().toISOString(),
       }));
     }
-  }, [activeKey, beforeSend, canSend, editorClip, effectiveThinking, model, onActivity, onToolEvent, onTurnComplete, refreshSessions, refreshStatus, status?.editor_context_supported, updateConversation]);
+  }, [activeKey, attachedVideo, beforeSend, canSend, editorClip, effectiveThinking, model, onActivity, onToolEvent, onTurnComplete, refreshSessions, refreshStatus, status?.editor_context_supported, updateConversation]);
 
   const historyEntries = useMemo(() => {
     const entries: HistoryEntry[] = sessions.map((session) => {
@@ -852,7 +938,7 @@ export function CodexChatPanel({
   const input = (activeKey ? draftInputs[activeKey] : undefined) ?? activeConversation?.input ?? "";
   const contextTokens = activeConversation?.contextTokens ?? 0;
   const userMessageCount = items.reduce((count, item) => count + (item.kind === "user" ? 1 : 0), 0);
-  const showFreshChatOffer = !busy && (contextTokens >= 60_000 || userMessageCount >= 6);
+  const showFreshChatOffer = !busy && !activeConversation?.activityPending && (contextTokens >= 60_000 || userMessageCount >= 6);
 
   const continueInFreshChat = useCallback(() => {
     if (!activeConversation) return;
@@ -963,10 +1049,12 @@ export function CodexChatPanel({
               </div>
             )}
             {groupedItems.map((item, index) => {
+              if (item.kind === "activity") return <div className="codex-activity" key={index}><Sparkles aria-hidden="true" size={14} /><span>{item.text}</span></div>;
               if (item.kind === "user") return <div className="agent-message codex-user" key={index}><span>You</span><p>{item.text}</p></div>;
               if (item.kind === "tool") return <div className="codex-tool-chip" key={index}>{item.done ? <Check size={12} /> : <LoaderCircle className="spin" size={12} />}<Wrench size={12} /><span>{TOOL_LABELS[item.name] ?? item.name}{(item.count ?? 1) > 1 ? ` · ${item.count} checks` : ""}</span></div>;
               return <div className="agent-message codex-assistant" key={index}><span><Sparkles size={11} /> {isLocalModel ? "Local AI" : isGeminiModel ? "Gemini" : isGrokModel ? "Grok" : model.startsWith("claude") ? "Claude" : "Codex"}</span><ChatText text={item.text} /></div>;
             })}
+            {activeConversation?.activityPending && <div className="codex-tool-chip" role="status"><LoaderCircle className="spin" size={12} /><span>Finding moments…</span></div>}
             {busy && items[items.length - 1]?.kind === "user" && <div className="codex-tool-chip"><LoaderCircle className="spin" size={12} /><span>Thinking…</span></div>}
             {activeConversation?.progress && <div className={`codex-tool-chip${activeConversation.progressLevel === "warning" ? " codex-review-warning" : ""}`} role="status">{activeConversation.progressLevel === "warning" ? <CircleAlert size={12} /> : busy ? <LoaderCircle className="spin" size={12} /> : <Check size={12} />}<span>{activeConversation.progress}</span></div>}
             {error && <div className="agent-message codex-error"><span><CircleAlert size={11} /> Error</span><ChatFailure message={error} /></div>}
@@ -974,6 +1062,13 @@ export function CodexChatPanel({
           </div>
 
           <form className="agent-composer" data-tour="ai-composer" onSubmit={(event) => void send(event)}>
+            {attachedVideo && <div className="codex-context-strip studio-import-source">
+              <span className="codex-ctx-pill" role="status" title={attachedVideo.name}>
+                {attachedVideo.status === "completed" ? "Attached" : attachedVideo.status === "failed" || attachedVideo.status === "cancelled"
+                  ? "Check Activity" : attachedVideo.status === "paused" ? "Paused" : "Transcribing"} · {attachedVideo.name}
+              </span>
+              <button aria-label="Detach video" title="Detach video" className="codex-fresh-chat-btn" disabled={busy} onClick={() => setImportDraft({ jobId: attachedVideo.id, key: "" })} type="button"><X size={13} /></button>
+            </div>}
             {(contextTokens > 0 || showFreshChatOffer) && (
               <div className="codex-context-strip">
                 {contextTokens > 0 && (

@@ -289,7 +289,8 @@ describe("App page activity handoff", () => {
     if (from === "Recent clips") fireEvent.click(screen.getByRole("button", { name: "Edit" }));
 
     const backToStudio = await screen.findByRole("button", { name: "Back to Studio" });
-    expect(api.candidate).toHaveBeenCalledWith(summary.id);
+    // The header can paint before the effect that requests the selected clip.
+    await waitFor(() => expect(api.candidate).toHaveBeenCalledWith(summary.id));
     fireEvent.click(backToStudio);
 
     await waitFor(() => expect(new URLSearchParams(window.location.search).get("view")).toBe("studio"));

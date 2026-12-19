@@ -6468,6 +6468,19 @@
   color: var(--text);
   background: var(--surface-3, rgba(8, 8, 8, 0.06));
 }
+:root[data-mode="light"] .codex-activity {
+  color: var(--text);
+}
+:root[data-mode="light"] .codex-activity svg,
+:root[data-mode="light"] .codex-activity + .codex-tool-chip .spin {
+  color: var(--accent);
+}
+:root[data-mode="light"] .codex-activity::after {
+  background: var(--line-strong);
+}
+:root[data-mode="light"] .codex-activity ~ .codex-tool-chip {
+  color: var(--text-2);
+}
 :root[data-mode="light"] .codex-tool-chip {
   border: 1px solid var(--line-strong);
   background: var(--surface-2);
@@ -6592,6 +6605,9 @@
 :root[data-mode="light"] .agent-composer button.codex-fresh-chat-btn:hover {
   border-color: var(--accent, #078cc7);
   color: var(--text, #080808);
+}
+:root[data-mode="light"] .studio-import-source {
+  border-top: 0;
 }
 :root[data-mode="light"] .codex-ctx-pill {
   border: 1px solid var(--line, #b8c1d2);
@@ -11672,4 +11688,112 @@
 :root[data-mode="light"] .topbar-crab-sprite {
   background-repeat: no-repeat;
   background-size: 400% 100%;
+}
+
+/* src/components/VideoLinkImport.css */
+:root[data-mode="light"] .link-import-dialog {
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 5%, transparent), transparent 42%), var(--surface-raised);
+  color: var(--text);
+  outline: 0;
+}
+:root[data-mode="light"] .link-import-dialog header > div > p {
+  color: var(--text-2);
+}
+:root[data-mode="light"] .link-import-icon {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+:root[data-mode="light"] .link-import-dialog header .icon-button {
+  color: var(--text-2);
+}
+:root[data-mode="light"] .link-import-dialog :is(button,select):focus-visible,
+:root[data-mode="light"] .link-import-chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+:root[data-mode="light"] .link-import-entry,
+:root[data-mode="light"] .link-import-fields select {
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+:root[data-mode="light"] .link-import-entry:focus-within {
+  border-color: var(--accent);
+}
+:root[data-mode="light"] .link-import-entry input {
+  border: none;
+  outline: 0;
+  background: none;
+  color: var(--text);
+}
+:root[data-mode="light"] .link-import-entry input::placeholder {
+  color: var(--muted);
+}
+:root[data-mode="light"] .link-import-entry button {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 0;
+}
+:root[data-mode="light"] .link-import-entry button:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+:root[data-mode="light"] .link-import-options button {
+  color: var(--text);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+:root[data-mode="light"] .link-import-options button:hover {
+  border-color: var(--line-strong);
+}
+:root[data-mode="light"] .link-import-options button[aria-pressed=true] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+:root[data-mode="light"] .link-import-options svg {
+  color: var(--muted);
+}
+:root[data-mode="light"] .link-import-options button[aria-pressed=true] svg,
+:root[data-mode="light"] .link-import-options button[aria-pressed=true] strong {
+  color: var(--accent);
+}
+:root[data-mode="light"] .link-import-options small {
+  color: var(--text-2);
+}
+:root[data-mode="light"] .link-import-fields label,
+:root[data-mode="light"] .link-import-agent > span {
+  color: var(--text-2);
+}
+:root[data-mode="light"] .link-import-note,
+:root[data-mode="light"] .link-import-path,
+:root[data-mode="light"] .link-import-stat {
+  color: var(--text-2);
+}
+:root[data-mode="light"] .link-import-dialog [role=alert] {
+  color: #851700;
+}
+:root[data-mode="light"] .link-import-dialog footer {
+  border-top: 1px solid var(--line);
+}
+:root[data-mode="light"] .link-import-stat strong {
+  color: var(--text);
+}
+:root[data-mode="light"] .link-import-stat[role=status] {
+  color: var(--accent);
+}
+:root[data-mode="light"] .link-import-dialog progress {
+  accent-color: var(--accent);
+}
+:root[data-mode="light"] .link-import-chip {
+  background: var(--accent-soft);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+}
+:root[data-mode="light"] .link-import-chip b,
+:root[data-mode="light"] .link-import-chip svg {
+  color: var(--accent);
+}
+:root[data-mode="light"] .link-import-chip:hover {
+  border-color: var(--accent);
 }

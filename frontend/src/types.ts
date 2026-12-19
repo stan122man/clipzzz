@@ -1259,6 +1259,7 @@ export interface BootstrapData {
   templates: ClipTemplate[];
   activeProfileId?: string;
   activeSourceId?: string;
+  activeLinkImportId?: string;
   sources: Source[];
   candidates: CandidateSummary[];
   jobs: ProcessingJob[];
