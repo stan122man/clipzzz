@@ -49,6 +49,24 @@ def test_source_picker_cancel_returns_no_path(tmp_path, monkeypatch):
         assert client.post("/api/dialog/select-source").json() == {"path": None}
 
 
+def test_pickers_use_the_real_python_and_keep_unusual_file_names(tmp_path, monkeypatch):
+    script = "import json, os; print(json.loads(os.environ['CLIPZZZ_PICKER_PAYLOAD'])['title'], end='')"
+    name = "‘CAN’T TIE’ ｜ Épisode 1.mp4"           # not in Windows' code page
+    monkeypatch.delenv("PYTHONUTF8", raising=False)
+    monkeypatch.delenv("CLIPZZZ_PYTHON_EXE", raising=False)
+    assert main_module._run_tk_picker(script, {"title": name}) == name
+    monkeypatch.setenv("CLIPZZZ_PYTHON_EXE", main_module.sys.executable)
+    monkeypatch.setattr(main_module.sys, "executable", str(tmp_path / "Clipzzz.exe"))   # must never be started
+    assert main_module._run_tk_picker(script, {"title": name}) == name
+
+
+def test_pickers_ignore_another_programs_window_toolkit(monkeypatch):
+    monkeypatch.setenv("TCL_LIBRARY", r"C:\OtherApp\tcl8.5")
+    monkeypatch.setenv("TK_LIBRARY", r"C:\OtherApp\tk8.5")
+    script = "import os; print(os.environ.get('TCL_LIBRARY'), os.environ.get('TK_LIBRARY'), end='')"
+    assert main_module._run_tk_picker(script, {}) == "None None"
+
+
 def test_editor_media_library_imports_only_picker_selected_files(tmp_path, monkeypatch):
     config = AppConfig(
         data_dir=tmp_path,

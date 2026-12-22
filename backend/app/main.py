@@ -438,9 +438,14 @@ def _run_tk_picker(script: str, payload: dict[str, Any]) -> Optional[str]:
     different thread. An isolated child process guarantees a fresh main thread.
     """
     env = os.environ.copy()
+    for name in ("TCL_LIBRARY", "TK_LIBRARY"):  # another program's copy stops ours from opening
+        env.pop(name, None)
     env["CLIPZZZ_PICKER_PAYLOAD"] = json.dumps(payload)
+    env["PYTHONIOENCODING"] = "utf-8"  # Windows' own code page cannot print every file name
     completed = subprocess.run(
-        [sys.executable, "-c", script],
+        # Under Clipzzz.exe, sys.executable is Clipzzz.exe itself: running that
+        # reopens the app and prints nothing, which looks like a cancelled pick.
+        [os.getenv("CLIPZZZ_PYTHON_EXE") or sys.executable, "-c", script],
         capture_output=True,
         text=True,
         encoding="utf-8",

@@ -8,7 +8,7 @@ import pytest
 from backend.app.db import Database
 from backend.app.services.show_seed import ensure_starter_shows
 from backend.app.services.templates import TemplateService
-from scripts.build_installer import app_files, copy_runtime_packages
+from scripts.build_installer import IMPORT_CHECK, VC_DLLS, app_files, copy_python, copy_runtime_packages, copy_vc_runtime
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -71,6 +71,45 @@ def test_installer_copies_only_reviewed_wheel_files(tmp_path):
     pins.write_text("sample==2.0\n")
     with pytest.raises(SystemExit, match="Expected sample==2.0"):
         copy_runtime_packages(site, target, pins)
+
+
+def test_bundled_python_can_open_the_file_pickers(tmp_path):
+    home, runtime = tmp_path / "home", tmp_path / "runtime"
+    wanted = {"python.exe", "DLLs/_tkinter.pyd", "DLLs/tk86t.dll", "Lib/tkinter/__init__.py", "Lib/tkinter/filedialog.py",
+              "tcl/tcl8.6/init.tcl", "tcl/tcl8/8.5/msgcat-1.6.1.tm", "tcl/tk8.6/tk.tcl", "tcl/tk8.6/license.terms"}
+    unwanted = {"Lib/tkinter/test/support.py", "Lib/site-packages/private.py", "Lib/test/regrtest.py",
+                "tcl/tk8.6/demos/widget", "tcl/tcl8.6/tzdata/UTC", "tcl/tclConfig.sh"}
+    for name in wanted | unwanted:
+        (home / name).parent.mkdir(parents=True, exist_ok=True)
+        (home / name).write_text("x")
+    runtime.mkdir()
+    copy_python(home, runtime)
+    assert {path.relative_to(runtime).as_posix() for path in runtime.rglob("*") if path.is_file()} == wanted
+    # The build itself must open the toolkit: 2.0.17 shipped without it and nothing noticed.
+    assert "tkinter.Tk()" in IMPORT_CHECK
+
+
+def test_bundled_python_carries_a_new_enough_microsoft_runtime(tmp_path, monkeypatch):
+    import win32api
+
+    system, runtime = tmp_path / "System32", tmp_path / "runtime"
+    system.mkdir()
+    runtime.mkdir()
+    found = {"version": (14, 44)}
+    monkeypatch.setattr(win32api, "GetFileVersionInfo",
+                        lambda path, block: {"FileVersionMS": found["version"][0] << 16 | found["version"][1]})
+    with pytest.raises(SystemExit, match="msvcp140.dll not found"):
+        copy_vc_runtime(system, runtime)
+    for name in VC_DLLS:
+        (system / name).write_text(name)
+    found["version"] = (14, 29)     # An old copy would replace a good one on the user's PC.
+    with pytest.raises(SystemExit, match="14.44 or later"):
+        copy_vc_runtime(system, runtime)
+    assert not list(runtime.iterdir())
+    found["version"] = (14, 51)
+    copy_vc_runtime(system, runtime)
+    assert {path.name for path in runtime.iterdir()} == {"msvcp140.dll", "msvcp140_1.dll"}
+
 
 def test_empty_public_library_and_presets_have_no_learned_content(tmp_path):
     db = Database(tmp_path / "fresh.sqlite")

@@ -43,9 +43,23 @@ MARKER = ".stanley-installer-stage"
 CUDA_DLLS = ("cublas64_12.dll", "cublasLt64_12.dll", "cudart64_12.dll")
 PYTHON_ROOT_FILES = ("python.exe", "pythonw.exe", "python3.dll", "python310.dll", "vcruntime140.dll",
                      "vcruntime140_1.dll", "LICENSE.txt")
-STDLIB_SKIP = {"site-packages", "test", "idlelib", "tkinter", "turtledemo", "unittest/test", "lib2to3/tests"}
-IMPORT_CHECK = ("import fastapi, uvicorn, mcp, webview, anthropic, openai_codex, codex_cli_bin, faster_whisper, "
-                "ctranslate2, cv2, av, sherpa_onnx, yt_dlp, PIL, numpy; "
+# Microsoft's C++ library. The speech packages need it, and not every PC has it. The copy
+# beside python.exe wins over the PC's own, so it must be as new as the packages expect.
+VC_DLLS = ("msvcp140.dll", "msvcp140_1.dll")
+VC_MINIMUM = (14, 44)
+STDLIB_SKIP = {"site-packages", "test", "idlelib", "tkinter/test", "turtledemo", "unittest/test", "lib2to3/tests"}
+# Tcl/Tk, which draws the file and folder pickers. Python keeps it outside Lib.
+TCL_FOLDERS = ("tcl8", "tcl8.6", "tk8.6")
+TCL_SKIP = {"demos", "tzdata"}
+IMPORT_CHECK = ("import tkinter, tkinter.filedialog; tkinter.Tk().destroy(); "
+                "import fastapi, uvicorn, mcp, webview, anthropic, openai_codex, codex_cli_bin, faster_whisper, "
+                "ctranslate2, onnxruntime, cv2, av, sherpa_onnx, yt_dlp, PIL, numpy; "
+                # A file found on the build PC would hide that the package lacks it.
+                "import re, sys, win32api, win32process; from pathlib import Path; "
+                "loaded = map(win32api.GetModuleFileName, win32process.EnumProcessModules(win32api.GetCurrentProcess())); "
+                "outside = [p for p in loaded if re.match(r'(msvcp|vcruntime|concrt|vcomp)[0-9]', Path(p).name, re.I) "
+                "and not Path(p).is_relative_to(sys.prefix)]; "
+                "assert not outside, f'Not bundled, found on this PC: {outside}'; "
                 "from backend.app.services.desktop_updates import DesktopUpdates; "
                 "from backend.app.config import AppConfig; c = AppConfig.from_env(); "
                 "print('imports ok;', c.show_set, c.setup_wizard, c.episode_library_dir)")
@@ -151,6 +165,33 @@ def copy_tree(
     return count
 
 
+def copy_python(home: Path, runtime: Path) -> int:
+    """Copy the base Python's own files: no tests, demos or installed packages."""
+    for name in PYTHON_ROOT_FILES:
+        if (home / name).is_file():
+            shutil.copy2(home / name, runtime / name)
+    count = copy_tree(home / "DLLs", runtime / "DLLs")
+    count += copy_tree(home / "Lib", runtime / "Lib", skip_rel=STDLIB_SKIP)
+    for name in TCL_FOLDERS:
+        count += copy_tree(home / "tcl" / name, runtime / "tcl" / name, skip_rel=TCL_SKIP)
+    return count
+
+
+def copy_vc_runtime(system: Path, runtime: Path) -> None:
+    """Put Microsoft's C++ library beside python.exe, from the redistributable on this PC."""
+    from win32api import GetFileVersionInfo, HIWORD, LOWORD
+
+    for name in VC_DLLS:
+        advice = "Install the latest Microsoft Visual C++ v14 Redistributable (x64) and build again."
+        if not (system / name).is_file():
+            raise SystemExit(f"{name} not found in {system}. {advice}")
+        packed = GetFileVersionInfo(str(system / name), "\\")["FileVersionMS"]
+        version = HIWORD(packed), LOWORD(packed)
+        if version < VC_MINIMUM:
+            raise SystemExit(f"{name} is version {version[0]}.{version[1]}; {VC_MINIMUM[0]}.{VC_MINIMUM[1]} or later is needed. {advice}")
+        shutil.copy2(system / name, runtime / name)
+
+
 def python_home(venv: Path) -> Path:
     for line in (venv / "pyvenv.cfg").read_text(encoding="utf-8").splitlines():
         key, _, value = line.partition("=")
@@ -239,11 +280,8 @@ def main() -> None:
     home = python_home(venv)
     runtime = stage / "runtime" / "python"
     runtime.mkdir(parents=True)
-    for name in PYTHON_ROOT_FILES:
-        if (home / name).is_file():
-            shutil.copy2(home / name, runtime / name)
-    count = copy_tree(home / "DLLs", runtime / "DLLs")
-    count += copy_tree(home / "Lib", runtime / "Lib", skip_rel=STDLIB_SKIP)
+    count = copy_python(home, runtime)
+    copy_vc_runtime(Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32", runtime)
     count += copy_runtime_packages(
         venv / "Lib" / "site-packages",
         runtime / "Lib" / "site-packages",

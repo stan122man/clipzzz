@@ -52,6 +52,11 @@ wheel build recipes. The tools and wheels are not relicensed under MIT.
 
 - **Component:** Embedded Python 3.10 runtime (`runtime/python/`)
 - **License:** Python Software Foundation License Version 2 (`runtime/python/LICENSE.txt`)
+- **Includes:** Tcl/Tk 8.6, used for the file and folder pickers, under its own license
+  (`runtime/python/tcl/tk8.6/license.terms`)
+- **Includes:** Microsoft Visual C++ runtime files, redistributed under Microsoft's license terms:
+  `msvcp140*.dll` (https://visualstudio.microsoft.com/license-terms/vs2026-ga-visualcpp-v14-redist-runtime/)
+  and `vcruntime140*.dll` (https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/)
 - **Project:** https://www.python.org/
 
 ---

@@ -10,7 +10,7 @@ Review the file list **and file contents**. Exclude local configuration, account
 
 ## 2. Assemble the installer
 
-Use a separate clean build folder. Required tools: Windows x64, Python 3.10, Node.js 24 with npm, FFmpeg and FFprobe 8.0.1 on PATH, and Inno Setup 6.7 or later. The full build expects 64-bit CUDA 12 runtime and cuBLAS DLLs in a supported installation or `CUDA_PATH\bin`. To omit those optional DLLs, add `--no-cuda`.
+Use a separate clean build folder. Required tools: Windows x64, Python 3.10, Node.js 24 with npm, FFmpeg and FFprobe 8.0.1 on PATH, the latest Microsoft Visual C++ v14 Redistributable (x64), and Inno Setup 6.7 or later. The full build expects 64-bit CUDA 12 runtime and cuBLAS DLLs in a supported installation or `CUDA_PATH\bin`. To omit those optional DLLs, add `--no-cuda`.
 
 ```powershell
 py -3.10 -m venv .venv
@@ -28,8 +28,8 @@ The builder:
 - Copies only the files listed in `installer/app-files.txt` plus the installer launcher, stop script, icon, explicitly reviewed defaults and generated metadata. New application modules, migrations and models must be registered.
 - Rebuilds the UI with the project's Vite installation. Arbitrary files from `frontend/public` are not included.
 - Packages the core Python runtime and files recorded by the pinned runtime wheels. It omits local bytecode, installation provenance and workstation-specific console scripts.
-- Includes FFmpeg, FFprobe, selected CUDA libraries when enabled, and notices. Check [third-party notices](../THIRD_PARTY_NOTICES.txt) against the exact binaries you redistribute.
-- Runs isolated imports, fingerprints the payload and writes release metadata. A full build creates `Clipzzz Setup.exe` and a new baseline. Incremental builds require the matching full baseline and its local manifest.
+- Includes FFmpeg, FFprobe, Microsoft's C++ runtime files, selected CUDA libraries when enabled, and notices. Check [third-party notices](../THIRD_PARTY_NOTICES.txt) against the exact binaries you redistribute.
+- Runs isolated imports, opens the window toolkit used by the file pickers, checks that Microsoft's runtime files load from the package and not from the build PC, fingerprints the payload and writes release metadata. A full build creates `Clipzzz Setup.exe` and a new baseline. Incremental builds require the matching full baseline and its local manifest.
 
 ## 3. Check the deliverables
 
