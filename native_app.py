@@ -465,6 +465,12 @@ def restart_server_after_close(url: str, storage_path: Path) -> None:
         if _os.path.normcase(str(Path(runtime["root"]).resolve())) != _os.path.normcase(str(root)) or int(runtime["port"]) != urlparse(url).port:
             return  # Never restart another library or the separate test branch.
         (storage_path / "restart-requested").touch()
+        try:
+            owner = int(json.loads((storage_path / "native-window.json").read_text(encoding="utf-8"))["pid"])
+        except (OSError, ValueError, KeyError, TypeError):
+            owner = _os.getpid()
+        if owner != _os.getpid():
+            return  # Clipzzz was reopened meanwhile and uses this server. The marker covers the next launch.
         subprocess.Popen(
             ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
              str(root / "restart-server.ps1"), "-RuntimeRoot", str(storage_path),
@@ -516,6 +522,10 @@ def main() -> int:
         def closed():
             nonlocal window_closed
             window_closed = True
+            # Let the next launch open straight away even if WebView2 hangs while
+            # shutting down. A pending update keeps the lease until it has started.
+            if not (desktop_api._updates and desktop_api._updates.pending):
+                lease.close()
 
         window.events.closed += closed
         if not has_webview2_runtime():

@@ -185,3 +185,65 @@ def test_native_window_leases_are_scoped_and_release_before_process_exit(tmp_pat
         assert native_app.window_mutex_name(tmp_path/'main') != r'Local\StanleyClipStudio.NativeWindow'
     finally:
         first.close();duplicate.close();beta.close();reopened.close()
+
+
+@pytest.mark.parametrize("update_pending", [False, True])
+def test_closed_window_can_reopen_while_the_old_shell_is_still_shutting_down(tmp_path, monkeypatch, update_pending):
+    import argparse
+    from types import SimpleNamespace
+    import native_app
+    from backend.app.services.desktop_updates import DesktopUpdates
+
+    class ClosedEvent:
+        def __init__(self):
+            self.handlers = []
+
+        def __iadd__(self, handler):
+            self.handlers.append(handler)
+            return self
+
+    closed = ClosedEvent()
+    window = SimpleNamespace(events=SimpleNamespace(closed=closed), native=None)
+    updates = SimpleNamespace(pending=update_pending, launch_after_close=lambda: update_pending)
+    reopened = []
+
+    def start(**_options):
+        # The window is gone, but the webview loop has not returned yet.
+        for handler in closed.handlers:
+            handler()
+        handle = native_app.ctypes.WinDLL("kernel32", use_last_error=True)
+        handle.OpenMutexW.argtypes = [native_app.wintypes.DWORD, native_app.wintypes.BOOL, native_app.wintypes.LPCWSTR]
+        handle.OpenMutexW.restype = native_app.wintypes.HANDLE
+        handle.CloseHandle.argtypes = [native_app.wintypes.HANDLE]
+        held = handle.OpenMutexW(0x00100000, False, native_app.window_mutex_name(tmp_path))
+        if held:
+            handle.CloseHandle(held)
+        reopened.append(not held)
+
+    monkeypatch.setattr(native_app, "parse_args", lambda: argparse.Namespace(
+        url="http://127.0.0.1:51320", storage_path=str(tmp_path), runtime_path=str(tmp_path)))
+    monkeypatch.setattr(native_app, "configure_logging", lambda _path: None)
+    monkeypatch.setattr(native_app, "has_webview2_runtime", lambda: True)
+    monkeypatch.setattr(native_app, "restart_server_after_close", lambda *_args: None)
+    monkeypatch.setattr(native_app.webview, "create_window", lambda *_args, **_kwargs: window)
+    monkeypatch.setattr(native_app.webview, "start", start)
+    monkeypatch.setattr(DesktopUpdates, "installed", classmethod(lambda cls, *_args: updates))
+
+    assert native_app.main() == 0
+    assert reopened == [not update_pending]
+
+
+@pytest.mark.parametrize("reopened", [False, True])
+def test_a_slow_closing_window_never_restarts_the_server_under_a_reopened_one(tmp_path, monkeypatch, reopened):
+    import os
+    import native_app
+
+    root = Path(native_app.__file__).resolve().parent
+    (tmp_path / "runtime.json").write_text(json.dumps({"root": str(root), "port": 51320, "pid": 4242}))
+    (tmp_path / "native-window.json").write_text(json.dumps({"pid": os.getpid() + reopened}))
+    started = []
+    monkeypatch.setattr(native_app.subprocess, "Popen", lambda args, **_options: started.append(args))
+
+    native_app.restart_server_after_close("http://127.0.0.1:51320", tmp_path)
+    assert bool(started) is not reopened
+    assert (tmp_path / "restart-requested").exists()

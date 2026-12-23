@@ -1,4 +1,4 @@
-CLIPZZZ 2.0.17 | WINDOWS
+CLIPZZZ 2.0.18 | WINDOWS
 ========================
 
 You need Windows 10 or 11 on an x64 PC (Intel or AMD). Clipzzz takes
